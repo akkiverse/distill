@@ -4,7 +4,7 @@
 - **Requested by:** Founder (board notes, B14: "Getting Lag in the Application and repeated login required")
 - **Date:** 2026-12-06
 - **Release:** v0.11.1 (once released)
-- **Pull request:** see the B14 pull request (`cr/0015-smooth-and-signin`)
+- **Pull request:** [#32](https://github.com/akkiverse/distill/pull/32)
 - **User story:** US-17, issue #31, milestone v0.11.1
 
 ## Why
