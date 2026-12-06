@@ -55,6 +55,8 @@ export interface Card {
   detail_points?: string[];
   /** Unusable AI answers so far; after 2 the story keeps its short summary (AC-13.4). */
   detail_tries?: number;
+  /** US-15 (added CR-0013): which AI made the card; absent on cards made by v0.9.0 and on headline-only cards. */
+  ai_by?: "studio" | "gemini" | null;
 }
 
 export type DetailState = "ready" | "unavailable";
@@ -233,5 +235,31 @@ export type SyncStatus = "synced" | "pending" | "device-only" | "unknown";
 export interface MarketSharing {
   share_kite: boolean;
   updated_at: string | null;
+  saved_in_database: boolean;
+}
+
+/** US-15 (added CR-0013): all new stories from one refresh, curated in one call while Gemini stands in for Studio AI. */
+export interface CurateBatchResult {
+  mode: "studio" | "gemini" | "offline" | "error";
+  results: { article_id: string; card: Card | null; ai_status: AiStatus }[];
+}
+
+/** US-15 (added CR-0013): the admin's AI settings screen. */
+export interface AdminAi {
+  backup_on: boolean;
+  model: string;
+  daily_limit: number;
+  updated_at: string | null;
+  key_set: boolean;
+  key_hint: string;
+  ready: boolean;
+  not_ready_reason: string;
+  paused_until: string | null;
+  pause_reason: string;
+  last_error: string;
+  last_error_at: string | null;
+  last_ok_at: string | null;
+  today: { day: string; requests: number; daily_limit: number; input_tokens: number; output_tokens: number; thinking_tokens: number; stories: number };
+  studio: { configured: boolean; online: boolean; skipped_until: string | null };
   saved_in_database: boolean;
 }

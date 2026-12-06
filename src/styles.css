@@ -717,3 +717,15 @@ p.rate-line { margin-top: 4px; }
 .tchart-empty { margin: 6px 0 2px; color: var(--muted); font-size: .9rem; min-height: 44px; display: flex; align-items: center; }
 .share-switch { margin-top: 28px; }
 .share-switch .small { margin: 6px 0 0; }
+
+/* US-15 (CR-0013): the admin's AI settings screen */
+.ai-panel { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 4px 16px 12px; margin: 0 0 12px; }
+.ai-panel .settings-h { margin-top: 12px; }
+.ai-panel > p { margin: 4px 0; }
+.ai-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 10px 0 4px; font-size: .92rem; }
+.ai-facts dt { color: var(--muted); }
+.ai-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ai-form { padding-bottom: 16px; }
+.ai-form input[type="text"], .ai-form input[type="number"] { width: 100%; max-width: 360px; }
+.ai-form .field p { margin: 4px 0 0; }
+@media (max-width: 480px) { .ai-facts { grid-template-columns: 1fr; gap: 2px; } .ai-facts dd { margin-bottom: 6px; } }

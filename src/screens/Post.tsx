@@ -3,11 +3,13 @@ import { Cover } from "../components/Cover";
 import { Diagram, drawable } from "../components/Diagram";
 import { Figures } from "../components/FigureChart";
 import { IconBack, IconExternal } from "../components/Icons";
+import { useMe } from "../me";
 import { sectionLabel, useDistill } from "../state";
 
 export function Post({ id }: { id: string }) {
   const { state, sections } = useDistill();
   const card = state.cards.find((c) => c.id === id);
+  const me = useMe();
   if (!card) {
     return (
       <section className="empty" aria-labelledby="gone-title">
@@ -67,6 +69,8 @@ export function Post({ id }: { id: string }) {
         Read the full article at {card.source_name} <IconExternal width={18} height={18} />
       </a>
       <p className="muted small">AI summaries can get details wrong. Check the original before acting on anything.</p>
+      {/* AC-15.3 (CR-0013): only the admin sees which AI made a card; readers see no difference */}
+      {me?.role === "admin" && card.ai_by === "gemini" && <p className="muted small ai-by">Summarised by Gemini (backup AI)</p>}
     </article>
   );
 }

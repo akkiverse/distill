@@ -3,7 +3,7 @@ import { api, ApiError } from "./api";
 import { dropExpired, loadLocal, loadSeen, MAX_KNOWN, rememberSeen, saveLocal, type Local } from "./storage";
 import { nowIso } from "./time";
 import { applyTheme, isTheme } from "./theme";
-import type { AiStatus, Card, DetailAnswer, Section, StripSetting, SyncStatus, Theme, UserState } from "./types";
+import type { AiStatus, Card, CurateBatchResult, DetailAnswer, Section, StripSetting, SyncStatus, Theme, UserState } from "./types";
 import { changedWatchlist } from "./watch";
 
 export const FALLBACK_SECTIONS: Section[] = [
@@ -260,15 +260,37 @@ export function DistillProvider({ children }: { children: ReactNode }) {
       outcome.failedSources = got.failed_sources;
       const fresh: Card[] = [];
       const statuses = new Set<AiStatus>();
-      for (let i = 0; i < got.articles.length; i++) {
-        setPhase({ kind: "summarising", done: i + 1, total: got.articles.length });
+      // AC-15.6 (CR-0013): ask for all stories at once first. While Studio AI answers, the server says "studio" and the
+      // stories are curated one by one below, exactly as before; while Gemini stands in, they all come back from one call.
+      let batch: CurateBatchResult | null = null;
+      if (got.articles.length > 0) {
+        setPhase({ kind: "summarising", done: 0, total: got.articles.length });
         try {
-          const r = await api.curate({ article: got.articles[i], sections: topics.sections, keywords: topics.keywords });
-          statuses.add(r.ai_status);
-          if (r.ai_status === "ok") rememberSeen([got.articles[i].url]); // judged by the AI: never sent again (AC-8.5)
-          if (r.card) fresh.push(r.card);
+          batch = await api.curateBatch({ articles: got.articles, sections: topics.sections, keywords: topics.keywords });
         } catch {
-          statuses.add("error");
+          batch = null; // an older server or a blip: story by story as before
+        }
+      }
+      if (batch && ["gemini", "offline", "error"].includes(batch.mode) && Array.isArray(batch.results) && batch.results.length > 0) {
+        setPhase({ kind: "summarising", done: got.articles.length, total: got.articles.length });
+        const urls = new Map(got.articles.map((a) => [a.id, a.url]));
+        for (const r of batch.results) {
+          statuses.add(r.ai_status);
+          const url = urls.get(r.article_id);
+          if (r.ai_status === "ok" && url) rememberSeen([url]); // judged by the AI: never sent again (AC-8.5)
+          if (r.card) fresh.push(r.card);
+        }
+      } else {
+        for (let i = 0; i < got.articles.length; i++) {
+          setPhase({ kind: "summarising", done: i + 1, total: got.articles.length });
+          try {
+            const r = await api.curate({ article: got.articles[i], sections: topics.sections, keywords: topics.keywords });
+            statuses.add(r.ai_status);
+            if (r.ai_status === "ok") rememberSeen([got.articles[i].url]); // judged by the AI: never sent again (AC-8.5)
+            if (r.card) fresh.push(r.card);
+          } catch {
+            statuses.add("error");
+          }
         }
       }
       outcome.aiStatus = (["offline", "not_configured", "error"] as AiStatus[]).find((s) => statuses.has(s)) ?? (statuses.size ? "ok" : null);
