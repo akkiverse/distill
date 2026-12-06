@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- B14: Distill is smoother and faster. Scrolling no longer stutters on phones (solid cards instead of frosted glass behind each one, a background drawn once), each story appears as soon as it is summarised during a refresh, coming back to the Feed, Saved or Watchlist keeps your place, cards no longer redraw or replay their animation for unrelated changes, and background changes go to your account in one sync instead of one each (a save made during a sync is never undone). See [CR-0015](docs/changes/CR-0015-smooth-app-and-signin.md).
+- B14: no more sign-in asked because the account service was slow: your session is checked on the spot with the hub's public key, the hub isn't asked at all while you're signed in, and the app's own files skip the check. When the 12-hour session runs out while the app is open, you go to sign-in once and come back to the same screen. See [CR-0015](docs/changes/CR-0015-smooth-app-and-signin.md).
+
 ## [0.11.0] - 2026-12-06
 
 ### Added

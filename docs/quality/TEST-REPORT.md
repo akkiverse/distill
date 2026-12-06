@@ -1,8 +1,8 @@
 # Distill: Test report
 
-**Run:** 2026-12-06 · **Commit:** latest on `cr/0014-ai-test-buttons` (CR-0014) · **Result:** 445 of 445 tests passing (303 pytest, 142 Vitest); every acceptance criterion covered (AC-16.1 to AC-16.6 added) · **Database tests:** against throwaway local Postgres databases started by the test run (`DISTILL_REQUIRE_PG=1`) · **Build:** `npm run build` passes (JS 80 kB gzipped); Ruff lint and format clean
+**Run:** 2026-12-06 · **Commit:** latest on `cr/0015-smooth-and-signin` (CR-0015) · **Result:** 469 of 469 tests passing (309 pytest, 160 Vitest); every acceptance criterion covered (AC-17.1 to AC-17.9 added) · **Database tests:** against throwaway local Postgres databases started by the test run (`DISTILL_REQUIRE_PG=1`) · **Build:** `npm run build` passes (JS 80 kB gzipped); Ruff lint and format clean
 
-Previous runs: CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
+Previous runs: CR-0014 (2026-12-06) 445 of 445 passing; CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
 
 ## Traceability: acceptance criteria to tests
 
@@ -137,6 +137,15 @@ Previous runs: CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355
 | AC-16.4 | `test_ac_16_4_gemini_test_unknown_model`; `us16_ai_test_buttons.test.tsx` "AC-16.2, AC-16.4" | Pass |
 | AC-16.5 | `test_ac_16_5_one_test_every_10_seconds_per_button`, `test_ac_16_5_limit_shared_by_servers`, `test_ac_16_5_limit_kept_in_memory_when_database_is_down`; `us16_ai_test_buttons.test.tsx` "AC-16.5" | Pass |
 | AC-16.6 | `test_ac_16_6_admin_only`, `test_ac_16_6_unknown_button`, `test_ac_16_6_key_never_in_result_or_logs`; `us16_ai_test_buttons.test.tsx` "AC-16.6" | Pass |
+| AC-17.1 | `us17_middleware.test.ts` "AC-17.1" (signed-in request: no hub call; `/assets/` skip the check; without a session the switch is asked and the person is sent to sign in) | Pass |
+| AC-17.2 | `us17_middleware.test.ts` "AC-17.2" (hub down: still accepted; forged token refused; unknown key looked up; built-in key is public only); `test_us17_signin.py::test_ac_17_2_valid_session_checked_without_the_hub`, `test_ac_17_2_expired_forged_and_other_app_tokens_are_refused`, `test_ac_17_2_unknown_key_is_looked_up_on_the_hub_and_a_failure_is_a_calm_no`, `test_ac_17_2_api_uses_the_signed_in_person`, `test_ac_17_2_built_in_key_matches_the_middleware_copy`, `test_ac_17_2_hub_key_list_has_a_short_timeout` | Pass |
+| AC-17.3 | `us17_smooth.test.tsx` "AC-17.3" (once, remembers the screen, no loops; never for someone not signed in; an API "sign in" answer starts it) | Pass |
+| AC-17.4 | `us17_smooth.test.tsx` "AC-17.4" (four detailed summaries, one sync; a save during a sync isn't undone and is sent after) | Pass |
+| AC-17.5 | `us17_smooth.test.tsx` "AC-17.5" (first story shows while the second is summarised; no doubles after the merge); `us8_fresh_feed.test.tsx` "AC-8.7" still passing | Pass |
+| AC-17.6 | `us17_smooth.test.tsx` "AC-17.6" (`keepSame` keeps unchanged objects; `CardView` memoised on its own story) | Pass |
+| AC-17.7 | `us17_smooth.test.tsx` "AC-17.7" (back to the Feed at the same place, other screens at the top; entrance only on first draw) | Pass |
+| AC-17.8 | `us17_smooth.test.tsx` "AC-17.8" (style sheet: solid cards and notes, no fixed page background, fixed aurora layer, touch-screen bars) | Pass |
+| AC-17.9 | `us17_smooth.test.tsx` "AC-17.9" (one status call on opening; banner shows when offline) | Pass |
 | AC-9.8 with CR-0006 | `test_us10_watchlist_strip.py::test_ac_9_8_india_gold_rate_and_bonds_are_founder_only` (MCX gold rate and Sovereign Gold Bonds come from Zerodha) | Pass |
 | Compatibility (CR-0006) | Account copies and device copies saved by v0.4.0 (`AC-10.12` tests above); a copy saved by v0.5.0 validates against v0.4.0's watchlist model, so a rollback stays safe | Pass |
 | Compatibility (CR-0005) | `test_us9_watchlist.py::test_compat_v030_copy_loads_with_empty_watchlist` (account copy from v0.3.0; a v0.3.0 device can't wipe the list); `us9_prices.test.tsx` "CR-0005: a device copy saved by v0.3.0" | Pass |
@@ -231,6 +240,15 @@ Built UI served with `vite preview` and sample answers, AI settings screen after
 ## Design checklist (CR-0014)
 - Colours only from the existing tokens (`--teal`, `--danger`), designed in both themes; inline SVG icons, no emoji.
 - Buttons are real `<button>`s with names that start with their visible text ("Test connection: Studio AI"); results are `role="status"` so screen readers hear them; disabled state while testing and counting down.
+
+## Visual check (CR-0015)
+
+Built UI served locally (`vite preview`) with the API answered by Playwright (sample data), at 375 px (touch) and 1280 px, light and dark: the Feed with detailed and headline-only cards. The cards look as before, now solid; the aurora shows at the top; on the phone the header and bottom bar are near-solid. No sideways scroll, no page errors.
+
+## Design checklist (CR-0015)
+- Same tokens and look; only the per-card and per-note blur, the fixed page background and (on touch screens) the frosted bars were removed, because they cost the most while scrolling.
+- Hover lift and glow only with a mouse (`hover: hover`); keyboard focus keeps the glow.
+- One entrance moment kept (cards slide in on first draw); `prefers-reduced-motion` still turns it off.
 
 ## Releases
 - v0.11.0 (2026-12-06): CR-0014 Test connection buttons on the AI settings screen (I13), 445 of 445 tests passing, released through [PR #30](https://github.com/akkiverse/distill/pull/30).
