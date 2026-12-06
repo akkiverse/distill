@@ -13,9 +13,9 @@ Distill is a purposeful alternative to scrolling social media for news. You pick
 
 | | |
 |---|---|
-| Stage | Live: v0.9.0, released 27 Nov 2026 ([live app](https://distill-akkiverse.vercel.app)) |
-| Acceptance tests | 355 of 355 passing on `main` (v0.9.0) ([report](docs/quality/TEST-REPORT.md)) |
-| Latest change | [CR-0013](docs/changes/CR-0013-gemini-backup-ai.md): Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12, in review: 419 of 419 tests passing on its branch) |
+| Stage | Live: v0.10.0, released 6 Dec 2026 ([live app](https://distill-akkiverse.vercel.app)) |
+| Acceptance tests | 419 of 419 passing on `main` (v0.10.0) ([report](docs/quality/TEST-REPORT.md)) |
+| Latest change | [CR-0013](docs/changes/CR-0013-gemini-backup-ai.md): Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12, released in v0.10.0) |
 
 ## Stack
 

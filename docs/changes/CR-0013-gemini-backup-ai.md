@@ -1,11 +1,11 @@
 # CR-0013: Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin
 
-- **Status:** In review
+- **Status:** Released
 - **Requested by:** Founder (board notes, change I12)
 - **Date:** 2026-12-06
-- **Release:** (set at release)
+- **Release:** v0.10.0 (2026-12-06)
 - **Pull request:** [#28](https://github.com/akkiverse/distill/pull/28)
-- **Issue:** #27 (US-15)
+- **Issue:** #27 (US-15), milestone v0.10.0
 - **Kind:** Improvement (minor version)
 
 ## Why
