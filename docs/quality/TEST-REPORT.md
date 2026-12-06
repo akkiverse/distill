@@ -233,6 +233,7 @@ Built UI served with `vite preview` and sample answers, AI settings screen after
 - Buttons are real `<button>`s with names that start with their visible text ("Test connection: Studio AI"); results are `role="status"` so screen readers hear them; disabled state while testing and counting down.
 
 ## Releases
+- v0.11.0 (2026-12-06): CR-0014 Test connection buttons on the AI settings screen (I13), 445 of 445 tests passing, released through [PR #30](https://github.com/akkiverse/distill/pull/30).
 - v0.10.0 (2026-12-06): CR-0013 Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12), 419 of 419 tests passing, released through [PR #28](https://github.com/akkiverse/distill/pull/28).
 - v0.9.0 (2026-11-27): CR-0012 prices in rupees first, dollars in brackets, with a trend graph (E11), 355 of 355 tests passing, released through [PR #26](https://github.com/akkiverse/distill/pull/26).
 - v0.8.0 (2026-11-27): CR-0011 detailed story summaries in bullet points (E10), 308 of 308 tests passing, released through [PR #24](https://github.com/akkiverse/distill/pull/24).

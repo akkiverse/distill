@@ -1,9 +1,9 @@
 # CR-0014: Test connection buttons on the AI settings screen
 
-- **Status:** In review
+- **Status:** Released
 - **Requested by:** Founder (board notes, change I13)
 - **Date:** 2026-12-06
-- **Release:** not yet (planned v0.11.0)
+- **Release:** v0.11.0
 - **Pull request:** [#30](https://github.com/akkiverse/distill/pull/30)
 - **Issue:** #29 (US-16), milestone v0.11.0
 - **Kind:** Improvement (minor version)
