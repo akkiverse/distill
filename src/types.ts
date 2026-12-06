@@ -125,6 +125,17 @@ export interface AdminSources {
   saved_in_database: boolean;
 }
 
+/** US-16 (added CR-0014): one "Test connection" result. */
+export interface AiTestResult {
+  target: "studio" | "gemini";
+  ok: boolean;
+  reason: string;
+  message: string;
+  seconds: number | null;
+  model: string;
+  tested_at: string;
+}
+
 export type StripSetting = "every" | "feed" | "off";
 
 /**

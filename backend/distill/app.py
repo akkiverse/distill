@@ -14,7 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import ai_control, backup, catalog, feeds, gemini, market, sharing, sources, store, studio_ai, studio_auth
+from . import ai_control, ai_test, backup, catalog, feeds, gemini, market, sharing, sources, store, studio_ai, studio_auth
 from . import detail as detail_mod
 from . import reader as reader_mod
 from .curator import Curator, card_from_raw, curate, headline_card
@@ -67,6 +67,11 @@ def get_backup() -> backup.Backup:
 def get_studio_status():
     """Studio AI's quick status (the shared kit), for /api/ai/status and the admin screen."""
     return studio_ai.status
+
+
+def get_studio_ping():
+    """The Studio AI test button's one tiny request (US-16, added CR-0014)."""
+    return ai_test.studio_ping
 
 
 def get_reader() -> reader_mod.ArticleReader:
@@ -831,3 +836,23 @@ async def change_admin_ai(body: AdminAiChange, _: AdminDep, b: BackupDep, studio
     except ai_control.ControlUnavailable as exc:
         raise _ai_settings_offline(exc) from exc
     return await _admin_ai(b, studio_status)
+
+
+# ---------- AI settings: the "Test connection" buttons (US-16, added CR-0014) ----------
+@app.post("/api/admin/ai/test/{target}", response_model=ai_test.AiTestResult)
+async def test_ai_connection(target: ai_test.Target, _: AdminDep, b: BackupDep, ping: Annotated[Callable, Depends(get_studio_ping)]):
+    """AC-16.1 to AC-16.6: one tiny request to Studio AI or Gemini; OK and how long, or why not in plain words.
+    Admin only; at most one test every 10 seconds per button; the Gemini test ignores the switch, the pause and the daily
+    limit and never starts a pause; the key is never in the answer."""
+    at = b.clock()
+    try:
+        await ai_test.claim(b.control, target, at)
+    except ai_test.TooSoon as exc:
+        wait = max(1, int(exc.wait + 0.999))
+        return JSONResponse(
+            {"error": {"code": "too_soon", "message": f"One test every 10 seconds. Try again in {wait} s.", "retry_after": wait}},
+            status_code=429,
+            headers={"Cache-Control": "no-store", "Retry-After": str(wait)},
+        )
+    result = await (ai_test.check_studio(at, ping) if target == "studio" else ai_test.check_gemini(b, at))
+    return JSONResponse(result.model_dump(mode="json"), headers={"Cache-Control": "no-store"})

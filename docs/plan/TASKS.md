@@ -211,3 +211,13 @@ Pushed to `cr/0010-news-sources` after each task.
 | 7 | Tests (54 pytest, 10 Vitest), full suites, build, lint; visual check at 375 and 1280 px, light and dark | all | Yes |
 | 8 | Records (spec, CR, ADR-0010, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
 - [ ] Tag pending: add tag v0.10.0 on 0ef6af1 and a GitHub Release from a local session.
+
+## CR-0014: Test connection buttons on the AI settings screen (I13)
+
+| # | Task | Serves | Done |
+|---|---|---|---|
+| 1 | Issue #29 (US-16), milestone v0.11.0; branch `cr/0014-ai-test-buttons` from `main` | all | Yes |
+| 2 | `ai_test.py` and the admin test route: tiny requests, plain-words failures, 10-second limit, key never shown | AC-16.2 to AC-16.6 | Yes |
+| 3 | Interface: the two buttons, countdown, result lines, today's counts refreshed | AC-16.1 to AC-16.5 | Yes |
+| 4 | Tests (20 pytest, 6 Vitest), full suites, build, lint; visual check at 375 and 1280 px, light and dark | all | Yes |
+| 5 | Records (spec, CR, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |

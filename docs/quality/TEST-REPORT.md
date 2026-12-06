@@ -1,8 +1,8 @@
 # Distill: Test report
 
-**Run:** 2026-12-06 · **Commit:** latest on `cr/0013-gemini-backup` (CR-0013) · **Result:** 419 of 419 tests passing (283 pytest, 136 Vitest); every acceptance criterion covered (AC-15.1 to AC-15.12 added) · **Database tests:** against throwaway local Postgres databases started by the test run (`DISTILL_REQUIRE_PG=1`) · **Build:** `npm run build` passes (JS 79 kB gzipped); Ruff lint and format clean
+**Run:** 2026-12-06 · **Commit:** latest on `cr/0014-ai-test-buttons` (CR-0014) · **Result:** 445 of 445 tests passing (303 pytest, 142 Vitest); every acceptance criterion covered (AC-16.1 to AC-16.6 added) · **Database tests:** against throwaway local Postgres databases started by the test run (`DISTILL_REQUIRE_PG=1`) · **Build:** `npm run build` passes (JS 80 kB gzipped); Ruff lint and format clean
 
-Previous runs: CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
+Previous runs: CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
 
 ## Traceability: acceptance criteria to tests
 
@@ -131,6 +131,12 @@ Previous runs: CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308
 | AC-15.10 | `test_ac_15_10_key_shown_only_as_its_last_four`, `test_ac_15_10_model_name_default_and_editable`; `us15_backup_ai.test.tsx` "AC-15.10" (2) | Pass |
 | AC-15.11 | `test_ac_15_11_screen_shows_todays_use_and_studio`, `test_ac_15_11_settings_unreachable_on_save`; `us15_backup_ai.test.tsx` "AC-15.11" | Pass |
 | AC-15.12 | `test_ac_15_12_without_a_key_everything_is_as_before`, `test_ac_15_12_batch_route_with_plain_studio_curator`, `test_ac_15_12_response_shapes_unchanged`, `test_ac_15_12_cards_from_v0_9_0_and_back`; `us15_backup_ai.test.tsx` "AC-15.12"; every earlier suite passing (one AC-11.7 test now lists `ai_by` among the optional fields added later) | Pass |
+| AC-16.1 | `test_us16_ai_test_buttons.py::test_ac_16_1_studio_ai_test_ok_with_time`, `test_ac_16_1_gemini_test_ok_with_time`; `us16_ai_test_buttons.test.tsx` "AC-16.1, AC-16.2", "AC-16.1, AC-16.3" | Pass |
+| AC-16.2 | `test_ac_16_2_studio_ai_test_no_answer`, `test_ac_16_2_studio_ai_test_key_refused_and_not_set_up`, `test_ac_16_2_studio_ai_test_is_tiny_through_the_real_kit`, `test_ac_16_2_gemini_test_bad_key`, `test_ac_16_2_gemini_test_key_missing`, `test_ac_16_2_gemini_test_no_answer`, `test_ac_16_2_failures_in_plain_words`; `us16_ai_test_buttons.test.tsx` "AC-16.2, AC-16.4" | Pass |
+| AC-16.3 | `test_ac_16_3_gemini_test_works_switched_off_with_the_saved_model`, `test_ac_16_3_gemini_test_not_counted_and_tokens_shown`, `test_ac_16_3_gemini_test_429_doesnt_pause`, `test_ac_16_3_existing_responses_unchanged`; `us16_ai_test_buttons.test.tsx` "AC-16.1, AC-16.3", "AC-16.3" | Pass |
+| AC-16.4 | `test_ac_16_4_gemini_test_unknown_model`; `us16_ai_test_buttons.test.tsx` "AC-16.2, AC-16.4" | Pass |
+| AC-16.5 | `test_ac_16_5_one_test_every_10_seconds_per_button`, `test_ac_16_5_limit_shared_by_servers`, `test_ac_16_5_limit_kept_in_memory_when_database_is_down`; `us16_ai_test_buttons.test.tsx` "AC-16.5" | Pass |
+| AC-16.6 | `test_ac_16_6_admin_only`, `test_ac_16_6_unknown_button`, `test_ac_16_6_key_never_in_result_or_logs`; `us16_ai_test_buttons.test.tsx` "AC-16.6" | Pass |
 | AC-9.8 with CR-0006 | `test_us10_watchlist_strip.py::test_ac_9_8_india_gold_rate_and_bonds_are_founder_only` (MCX gold rate and Sovereign Gold Bonds come from Zerodha) | Pass |
 | Compatibility (CR-0006) | Account copies and device copies saved by v0.4.0 (`AC-10.12` tests above); a copy saved by v0.5.0 validates against v0.4.0's watchlist model, so a rollback stays safe | Pass |
 | Compatibility (CR-0005) | `test_us9_watchlist.py::test_compat_v030_copy_loads_with_empty_watchlist` (account copy from v0.3.0; a v0.3.0 device can't wipe the list); `us9_prices.test.tsx` "CR-0005: a device copy saved by v0.3.0" | Pass |
@@ -219,7 +225,15 @@ Built UI served locally (`vite preview`) with the API answered by Playwright, at
 - [x] Plain-English copy for every state: ready, off, paused (with Google's reason), daily limit used, settings unreadable, no key
 - [x] No motion added; readers see no change on cards
 
+## Visual check (CR-0014)
+Built UI served with `vite preview` and sample answers, AI settings screen after pressing both buttons (Studio AI OK, Gemini "model name not found"), at 375 px and 1280 px in light and dark: buttons sit under each box's facts, 44 px tall, countdown readable; the OK line is teal with a check icon, the failure red with an alert icon and wraps cleanly (long address included); the hint "Tests the saved model…" sits beside the button on wide screens and wraps under it on phones; no sideways scrolling (page width equals the viewport in all four).
+
+## Design checklist (CR-0014)
+- Colours only from the existing tokens (`--teal`, `--danger`), designed in both themes; inline SVG icons, no emoji.
+- Buttons are real `<button>`s with names that start with their visible text ("Test connection: Studio AI"); results are `role="status"` so screen readers hear them; disabled state while testing and counting down.
+
 ## Releases
+- v0.11.0 (2026-12-06): CR-0014 Test connection buttons on the AI settings screen (I13), 445 of 445 tests passing, released through [PR #30](https://github.com/akkiverse/distill/pull/30).
 - v0.10.0 (2026-12-06): CR-0013 Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12), 419 of 419 tests passing, released through [PR #28](https://github.com/akkiverse/distill/pull/28).
 - v0.9.0 (2026-11-27): CR-0012 prices in rupees first, dollars in brackets, with a trend graph (E11), 355 of 355 tests passing, released through [PR #26](https://github.com/akkiverse/distill/pull/26).
 - v0.8.0 (2026-11-27): CR-0011 detailed story summaries in bullet points (E10), 308 of 308 tests passing, released through [PR #24](https://github.com/akkiverse/distill/pull/24).
