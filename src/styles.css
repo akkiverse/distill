@@ -137,7 +137,6 @@ main { outline: none; }
 .cards { display: grid; gap: 14px; }
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 8px;
-  animation: rise .35s ease both;
 }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); margin: 0 0 6px; }
@@ -408,7 +407,10 @@ legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
    Night desk (CR-0008): glass surfaces, glow, covers, diagrams, theme switch.
    Later rules here refine the ones above; tokens are at the top of the file.
    ========================================================================== */
-body { background: var(--aurora), var(--paper); background-attachment: fixed; transition: background-color .2s var(--ease), color .2s var(--ease); }
+body { background: var(--paper); transition: background-color .2s var(--ease), color .2s var(--ease); }
+/* AC-17.8 (CR-0015): the aurora sits on its own fixed layer, drawn once, instead of a fixed page background that
+   phones repaint on every scroll step. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--aurora); }
 a { transition: color .15s var(--ease); }
 ::selection { background: color-mix(in srgb, var(--teal) 30%, transparent); }
 
@@ -470,7 +472,8 @@ a { transition: color .15s var(--ease); }
 .chip.topic-chip svg { color: var(--chip, var(--teal)); }
 
 /* notes, boxes, sheets: glass */
-.note, .box, .side, .wl-list, .res, .wl-empty { background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: color-mix(in srgb, var(--line) 85%, transparent); }
+/* AC-17.8: solid surfaces (no blur behind every note and list), so scrolling stays light on phones */
+.note, .box, .side, .wl-list, .res, .wl-empty { background: var(--surface); border-color: color-mix(in srgb, var(--line) 85%, transparent); }
 .sheet { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-up); }
 .seg button[aria-pressed="true"], .fchip[aria-pressed="true"] { box-shadow: 0 0 14px var(--glow); }
 .fchip[aria-pressed="true"] { background: var(--accent-grad); border-color: transparent; }
@@ -484,12 +487,14 @@ a { transition: color .15s var(--ease); }
 /* cards: glass with a gradient edge on hover and focus */
 .cards { gap: 16px; }
 .card {
-  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  /* AC-17.8: a solid card (no backdrop blur), so a long feed scrolls smoothly on phones */
+  background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius: var(--radius); box-shadow: var(--shadow);
   padding: 0 18px 6px; overflow: hidden; isolation: isolate;
   transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease);
-  animation: rise .45s var(--ease) both;
 }
+/* AC-17.7: only a card drawn for the first time in a visit slides in */
+.card.enter { animation: rise .45s var(--ease) both; }
 .card.plain { padding-top: 16px; }
 .card::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; z-index: 2; pointer-events: none;
@@ -497,8 +502,12 @@ a { transition: color .15s var(--ease); }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: 0; transition: opacity .25s var(--ease);
 }
-.card:hover, .card:focus-within { transform: translateY(-2px); box-shadow: var(--shadow-up), 0 0 30px var(--glow); }
-.card:hover::before, .card:focus-within::before { opacity: 1; }
+@media (hover: hover) {
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-up), 0 0 30px var(--glow); }
+  .card:hover::before { opacity: 1; }
+}
+.card:focus-within { box-shadow: var(--shadow-up), 0 0 30px var(--glow); }
+.card:focus-within::before { opacity: 1; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.99); } }
 .card-meta .source { font-weight: 650; }
 .ai-label { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: .7rem; }
@@ -739,3 +748,17 @@ p.rate-line { margin-top: 4px; }
 .ai-form input:focus-visible { border-color: var(--teal); outline: none; box-shadow: 0 0 0 4px var(--glow); }
 .ai-form .field p { margin: 4px 0 0; }
 @media (max-width: 480px) { .ai-facts { grid-template-columns: 1fr; gap: 2px; } .ai-facts dd { margin-bottom: 6px; } }
+
+/* CR-0015: on touch screens the header and the bottom bar are near-solid instead of frosted, so nothing is
+   re-blurred while the feed scrolls under them (AC-17.8). */
+@media (hover: none) {
+  .top, .top::before { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--paper) 96%, transparent); }
+  .nav-bottom { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--surface) 97%, transparent); }
+}
+
+/* AC-3.5, AC-17.9: the AI offline banner (drawn by the app now, with the same look as the Studio AI kit's) */
+.studio-ai-offline {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; font-size: .93rem; line-height: 1.45; font-weight: 500;
+  background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line);
+}
+.studio-ai-offline svg { flex: none; margin-top: 2px; }

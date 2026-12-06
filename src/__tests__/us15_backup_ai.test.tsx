@@ -89,7 +89,8 @@ describe("US-15: Gemini backup AI (CR-0013)", () => {
     }));
     seed({ topics, settings: due });
     renderApp();
-    expect(await screen.findByText(/AI is offline right now/)).toBeInTheDocument();
+    // the Feed's note (the top banner shows too, since the live check says offline: CR-0015 draws it reliably)
+    expect(await screen.findByText(/AI is offline right now\. You'll see headlines only/)).toBeInTheDocument();
     expect(await screen.findAllByTestId("card")).toHaveLength(3);
     expect(server.calls.filter((c) => c.path === "/api/feed/curate")).toHaveLength(0);
   });

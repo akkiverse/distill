@@ -4,7 +4,7 @@
 // `jose` and `@vercel/functions` to package.json, and fill in the two settings below.
 // Whether sign-in is on is decided in the Idea Studio admin (Users → Apps), so the
 // founder can open or close the app without a redeploy. See studio-auth/README.md.
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createLocalJWKSet, createRemoteJWKSet, jwtVerify } from "jose";
 import { next } from "@vercel/functions";
 
 const HUB = "https://idea-studio-akkiverse.vercel.app";
@@ -15,12 +15,31 @@ const PROTECT_IF_UNSURE = true;
 
 const SESSION = "studio_session";
 const FLOW = "studio_flow";
-const PUBLIC = [/^\/favicon/, /^\/(apple-touch-icon|icon-\d+|og)\.png$/, /^\/site\.webmanifest$/, /^\/robots\.txt$/, /^\/api\/health$/];
+// AC-17.1 (CR-0015): the built app files (/assets/: scripts, styles and fonts with hashed names) hold no private data,
+// so they skip the sign-in check and load without waiting on the account service.
+const PUBLIC = [
+  /^\/favicon/, /^\/(apple-touch-icon(-precomposed)?|icon-\d+|og)\.png$/, /^\/site\.webmanifest$/, /^\/robots\.txt$/, /^\/api\/health$/,
+  /^\/assets\//,
+];
 
 export const config = { matcher: "/:path*" };
 
-const JWKS = createRemoteJWKSet(new URL(HUB + "/api/auth/jwks.json"), { cacheMaxAge: 10 * 60 * 1000 });
+// AC-17.1, AC-17.2 (CR-0015): the hub's public signing key, kept here so a signed-in request is checked on the spot,
+// with no call to the hub (which runs in the US). Public keys are safe to publish. If the hub starts signing with a
+// new key, its key list is fetched as before; update this copy when that happens.
+export const HUB_KEYS = {
+  keys: [{ kty: "OKP", crv: "Ed25519", x: "yho7OVgUtwDpK8k1XsG8W2hunAv6uwgGqw-TN11gvV4", kid: "k21f9d48d5bed", alg: "EdDSA", use: "sig" }],
+};
+let localKeys = createLocalJWKSet(HUB_KEYS);
+let remoteKeys = createRemoteJWKSet(new URL(HUB + "/api/auth/jwks.json"), { cacheMaxAge: 10 * 60 * 1000, timeoutDuration: 4000 });
 let setting = { at: 0, required: null };
+
+/** Tests only: use other signing keys (and a stand-in for the hub's key list). */
+export function _useKeysForTests(local, remote) {
+  localKeys = createLocalJWKSet(local);
+  if (remote) remoteKeys = remote;
+  setting = { at: 0, required: null };
+}
 
 async function signInRequired() {
   if (setting.required !== null && Date.now() - setting.at < 60_000) return setting.required;
@@ -53,15 +72,25 @@ function cookie(name, value, { maxAge, path = "/", secure }) {
   return `${name}=${encodeURIComponent(value)}; Path=${path}; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
 
-async function user(request) {
-  const token = cookies(request)[SESSION];
-  if (!token) return null;
+const VERIFY = { issuer: HUB, audience: APP, algorithms: ["EdDSA"] };
+
+/** The token's claims when it is genuine and current, else null. The built-in key first; the hub only for a key we don't know. */
+export async function verifySession(token) {
   try {
-    const { payload } = await jwtVerify(token, JWKS, { issuer: HUB, audience: APP, algorithms: ["EdDSA"] });
-    return payload;
+    return (await jwtVerify(token, localKeys, VERIFY)).payload;
+  } catch (e) {
+    if (e?.code !== "ERR_JWKS_NO_MATCHING_KEY") return null;
+  }
+  try {
+    return (await jwtVerify(token, remoteKeys, VERIFY)).payload;
   } catch {
     return null;
   }
+}
+
+async function user(request) {
+  const token = cookies(request)[SESSION];
+  return token ? verifySession(token) : null;
 }
 
 function page(status, title, text) {
@@ -102,7 +131,8 @@ export default async function middleware(request) {
       });
       if (!r.ok) throw new Error("token " + r.status);
       token = (await r.json()).access_token;
-      const { payload } = await jwtVerify(token, JWKS, { issuer: HUB, audience: APP, algorithms: ["EdDSA"] });
+      const payload = await verifySession(token);
+      if (!payload) throw new Error("token not valid");
       const maxAge = Math.max(60, Number(payload.exp) - Math.floor(Date.now() / 1000));
       const headers = new Headers({ location: back.startsWith("/") && !back.startsWith("//") ? back : "/", "cache-control": "no-store" });
       headers.append("set-cookie", cookie(SESSION, token, { maxAge, secure }));
@@ -113,8 +143,9 @@ export default async function middleware(request) {
     }
   }
 
-  if (!(await signInRequired())) return next();
+  // AC-17.1: a valid session goes straight through; the hub's on/off switch is only asked about for people without one.
   if (await user(request)) return next();
+  if (!(await signInRequired())) return next();
 
   if (url.pathname.startsWith("/api/")) {
     return Response.json({ error: { code: "signin_required", message: "Sign in to use this app." } }, { status: 401, headers: { "cache-control": "no-store" } });

@@ -33,7 +33,13 @@ PROTECT_IF_UNSURE = True  # True for apps holding private data
 SESSION, FLOW = "studio_session", "studio_flow"
 
 router = APIRouter()
-_jwks = jwt.PyJWKClient(HUB + "/api/auth/jwks.json", cache_keys=True, lifespan=600)
+_jwks = jwt.PyJWKClient(HUB + "/api/auth/jwks.json", cache_keys=True, lifespan=600, timeout=4)
+# AC-17.2 (CR-0015): the hub's public signing key, kept here (the same copy as middleware.js), so checking a
+# signed-in request never waits on the hub. Only a key id we don't know is looked up on the hub.
+HUB_KEYS = {
+    "keys": [{"kty": "OKP", "crv": "Ed25519", "x": "yho7OVgUtwDpK8k1XsG8W2hunAv6uwgGqw-TN11gvV4", "kid": "k21f9d48d5bed", "alg": "EdDSA", "use": "sig"}]
+}
+_local_keys = {k["kid"]: jwt.PyJWK(k).key for k in HUB_KEYS["keys"]}
 _setting: dict = {"at": 0.0, "required": None}
 
 
@@ -59,9 +65,12 @@ def signin_required() -> bool:
 
 def _verify(token: str) -> dict | None:
     try:
-        key = _jwks.get_signing_key_from_jwt(token).key
+        kid = jwt.get_unverified_header(token).get("kid")
+        key = _local_keys.get(kid) if isinstance(kid, str) else None
+        if key is None:
+            key = _jwks.get_signing_key_from_jwt(token).key
         return jwt.decode(token, key, algorithms=["EdDSA"], audience=APP, issuer=HUB)
-    except (jwt.PyJWTError, httpx.HTTPError, ValueError):
+    except (jwt.PyJWTError, httpx.HTTPError, ValueError, OSError):
         return None
 
 

@@ -2,6 +2,7 @@ import type {
   AdminAi, AdminSources, AiTestResult, AiStatus, Article, Card, CurateBatchResult, DetailAnswer, HistoryRange, HistoryResult, Instrument, MarketSharing, PersonSource, PricesResult, Section,
   UserState,
 } from "./types";
+import { sessionEnded } from "./session";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -30,6 +31,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* not JSON */
     }
+    if (r.status === 401 && code === "signin_required") void sessionEnded(); // AC-17.3: the session ran out
     throw new ApiError(r.status, code, message);
   }
   return (await r.json()) as T;
