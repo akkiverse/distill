@@ -221,3 +221,4 @@ Pushed to `cr/0010-news-sources` after each task.
 | 3 | Interface: the two buttons, countdown, result lines, today's counts refreshed | AC-16.1 to AC-16.5 | Yes |
 | 4 | Tests (20 pytest, 6 Vitest), full suites, build, lint; visual check at 375 and 1280 px, light and dark | all | Yes |
 | 5 | Records (spec, CR, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
+- [ ] Tag pending: add tag v0.11.0 on 97a5c69 and a GitHub Release from a local session.
