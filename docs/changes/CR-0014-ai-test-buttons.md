@@ -4,7 +4,7 @@
 - **Requested by:** Founder (board notes, change I13)
 - **Date:** 2026-12-06
 - **Release:** not yet (planned v0.11.0)
-- **Pull request:** see `docs/changes/README.md` (opened from `cr/0014-ai-test-buttons`)
+- **Pull request:** [#30](https://github.com/akkiverse/distill/pull/30)
 - **Issue:** #29 (US-16), milestone v0.11.0
 - **Kind:** Improvement (minor version)
 
