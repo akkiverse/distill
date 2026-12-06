@@ -4,6 +4,7 @@ Every change to Distill is recorded here: what changed, why, and how it affected
 
 | CR | Change | Why (short) | Status | Release |
 |---|---|---|---|---|
+| [CR-0014](CR-0014-ai-test-buttons.md) | Test connection buttons on the AI settings screen | Improvement requested by the founder (I13) | In review | |
 | [CR-0013](CR-0013-gemini-backup-ai.md) | Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin | Improvement requested by the founder (I12) | Released | v0.10.0 |
 | [CR-0012](CR-0012-rupees-and-trends.md) | Prices in rupees first, dollars in brackets, with a trend graph | New feature requested by the founder (E11) | Released | v0.9.0 |
 | [CR-0011](CR-0011-detailed-summaries.md) | Detailed story summaries in bullet points | New feature requested by the founder (E10) | Released | v0.8.0 |

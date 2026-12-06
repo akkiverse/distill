@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- I13: the AI settings screen has a "Test connection" button for Studio AI and one for the backup AI (Google Gemini). Each sends one tiny request and shows OK with how long it took, or why it failed in plain words (key missing or refused, model name not found, spend cap or quota reached, no answer). The Gemini test works with the backup switched off, uses the saved model, isn't counted in the daily limit and never pauses Gemini; one test every 10 seconds per button. See [CR-0014](docs/changes/CR-0014-ai-test-buttons.md).
+
 ## [0.10.0] - 2026-12-06
 
 ### Added

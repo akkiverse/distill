@@ -212,3 +212,11 @@ flowchart LR
 | AI settings screen | Switch, key status, model, daily limit, today's use, pause and errors | `src/screens/AdminAI.tsx` |
 
 Decision: [ADR-0010](../adr/0010-gemini-backup-ai.md).
+
+### CR-0014: Test connection buttons (US-16)
+| Part | Job | Where |
+|---|---|---|
+| Connection tests | One tiny request to Studio AI (`studio_ai.chat`, 8 tokens, no thinking) or Gemini (the adapter, 32 tokens, the saved model), outside the feed's routing: no switch, pause or daily count, no skip or pause started; tokens added to today; failures sorted into plain reasons; the key scrubbed from any message | `backend/distill/ai_test.py` |
+| 10-second limit | Per button, in this server's memory and the `distill_settings` row `ai_test_last` | `backend/distill/ai_test.py` |
+| Route | `POST /api/admin/ai/test/{studio|gemini}` (admin only; 429 `too_soon`) | `backend/distill/app.py` |
+| Buttons | "Test connection" in each box, countdown, result line; today's counts refreshed after a Gemini test | `src/screens/AdminAI.tsx` |

@@ -181,6 +181,16 @@ As the founder, I want Google Gemini to take over automatically when my own AI s
 - **AC-15.11** Given the AI settings screen, then it shows the daily request limit (editable, 0 to 5,000), today's Gemini requests, stories and tokens, whether Gemini is ready or why not (including a pause with its real reason and until when), Gemini's last error and last answer, and whether Studio AI is answering now. *(added CR-0013; the founder's request was cut off at this point, see CR-0013)*
 - **AC-15.12** Given no `GEMINI_API_KEY`, then Distill behaves exactly as v0.9.0; cards saved by v0.9.0 load unchanged, v0.9.0 reads new cards, and every API response the app already used keeps its fields (cards only gain the optional `ai_by`). *(added CR-0013)*
 
+### US-16: Test the AI connections from the AI settings screen *(added CR-0014, #29)*
+As the Distill admin, I want a "Test connection" button for Studio AI and for the backup AI (Google Gemini), so I can see straight away whether each one answers, how fast, and if not, why.
+
+- **AC-16.1** Given the AI settings screen, then the Studio AI box and the Backup AI (Google Gemini) box each have a "Test connection" button. *(added CR-0014)*
+- **AC-16.2** Given a test, then it sends one tiny request (a one-word answer, very few tokens) and shows OK with how long it took, or the reason it failed in plain words: key missing or refused, model name not found, spend cap or quota reached, no answer (or Studio AI not set up). A Studio AI test neither starts nor ends the feed's 5-minute skip. *(added CR-0014)*
+- **AC-16.3** Given the Gemini test, then it works even when the backup switch is off (and during a pause), uses the model saved on the screen, doesn't count towards the daily request limit and never starts the 15-minute pause; its tokens are added to today's counts. *(added CR-0014)*
+- **AC-16.4** Given the Gemini model name isn't found, then the message says to check the model code in Google's docs. *(added CR-0014)*
+- **AC-16.5** Given a test has just run, then that button can run again only after 10 seconds (on every server instance); the button counts down, and a faster request is refused with the wait. *(added CR-0014)*
+- **AC-16.6** Given anyone but the Distill admin, then neither test can run (signed out 401, others 403); the Gemini key never appears in a test result, the logs or the browser. *(added CR-0014)*
+
 ## Screens and flows
 | Screen | Shows | Empty state | Error state |
 |---|---|---|---|
@@ -237,6 +247,7 @@ News sources sit behind a `NewsSource` adapter, built from the founder's news so
 | GET | /api/ai/status | `{configured, online}`: online while Studio AI or the backup can answer *(changed CR-0013)* |
 | GET | /api/ai/studio-status | Studio AI's own status (the shared kit's route, moved) *(added CR-0013)* |
 | GET, PUT | /api/admin/ai | The AI settings: backup switch, model, daily limit, today's use, pause and errors (admin only) *(added CR-0013)* |
+| POST | /api/admin/ai/test/{studio\|gemini} | One tiny test request: `{target, ok, reason, message, seconds, model, tested_at}`; 429 `too_soon` within 10 seconds (admin only) *(added CR-0014)* |
 
 ## Data model
 User data (topics, cards, saved state) lives in the account database: hosted Postgres on Neon (Singapore), connected to the Vercel project as `DATABASE_URL` (Production only), reached through a `Store` adapter (`PostgresStore`). One table, `distill_user_state`, one JSON document per person, created automatically when missing. The browser keeps a copy first, so the feed works when the database can't be reached. Previews, tests and local runs have no `DATABASE_URL` and stay device-only (a memory store in tests). The Vercel functions stay stateless. Each row carries the user id from Studio Accounts. *(changed CR-0002; see [ADR-0004](../adr/0004-account-database-on-neon.md))*
