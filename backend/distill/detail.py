@@ -111,13 +111,26 @@ def checked_summary(raw: str, allowed: set[float]) -> str:
 async def detail(body: DetailRequest, reader: ArticleReader, detailer: Detailer | None) -> DetailResponse:
     if detailer is None:
         return DetailResponse(status="not_configured")  # checked first: nothing is fetched without an AI to read it
+    # US-15 (added CR-0013): the backup router (backup.RoutedDetailer) adds a cache and the Gemini path; without it, as before.
+    cached_when_backup = getattr(detailer, "cached_when_backup", None)
+    if cached_when_backup and (hit := await cached_when_backup(body.url)):
+        try:
+            kept = _Answer.model_validate(hit)
+            points = [p for p in kept.points if isinstance(p, str)][:MAX_POINTS]
+            if len(points) >= MIN_POINTS:
+                return DetailResponse(status="ready", summary=kept.summary, points=points)  # AC-15.7: no page read, no call
+        except ValidationError:
+            pass
     try:
         text = await reader.read(body.url)
     except Unreadable as exc:
         log.info("article unreadable (%s): %s", exc.reason, body.url[:120])
         return DetailResponse(status="unavailable")
+    write_for = getattr(detailer, "write_for", None)
     try:
-        raw = await detailer.write(body.title, body.source_name, text)
+        raw = await (
+            write_for(body.url, body.title, body.source_name, text) if write_for else detailer.write(body.title, body.source_name, text)
+        )
     except studio_ai.AIUnavailable:
         return DetailResponse(status="offline")
     except studio_ai.AIError as exc:
@@ -131,4 +144,8 @@ async def detail(body: DetailRequest, reader: ArticleReader, detailer: Detailer 
     points = checked_points(answer.points, allowed)
     if len(points) < MIN_POINTS:
         return DetailResponse(status="error")
-    return DetailResponse(status="ready", summary=checked_summary(answer.summary, allowed), points=points)
+    out = DetailResponse(status="ready", summary=checked_summary(answer.summary, allowed), points=points)
+    remember = getattr(detailer, "remember", None)
+    if remember:
+        await remember(body.url, out.summary, out.points)  # AC-15.7: the next reader of this story needs no AI call
+    return out

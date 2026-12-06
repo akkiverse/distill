@@ -14,12 +14,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import catalog, feeds, market, sharing, sources, store, studio_ai, studio_auth
-from . import curator as curator_mod
+from . import ai_control, backup, catalog, feeds, gemini, market, sharing, sources, store, studio_ai, studio_auth
 from . import detail as detail_mod
 from . import reader as reader_mod
-from .curator import Curator, curate
+from .curator import Curator, card_from_raw, curate, headline_card
 from .models import (
+    CurateBatchItem,
+    CurateBatchRequest,
+    CurateBatchResponse,
     CurateRequest,
     CurateResponse,
     MergeRequest,
@@ -37,7 +39,8 @@ VERSION = "0.1.0"
 logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(title="Distill API", version=VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
-studio_ai.install(app)
+# Studio AI's own status moves to /api/ai/studio-status; Distill's /api/ai/status (below) also counts the backup (AC-15.4).
+studio_ai.install(app, status_path="/api/ai/studio-status")
 
 SourceFactory = Callable[..., list[sources.NewsSource]]  # (sections, keywords, *, entries, off)
 
@@ -48,11 +51,22 @@ def get_source_factory() -> SourceFactory:
 
 
 def get_curator() -> Curator | None:
-    return curator_mod.live_curator()
+    """Studio AI, with Gemini standing in when it doesn't answer (US-15); plain Studio AI without GEMINI_API_KEY."""
+    return backup.live_curator()
 
 
 def get_detailer() -> detail_mod.Detailer | None:
-    return detail_mod.live_detailer()
+    return backup.live_detailer()
+
+
+def get_backup() -> backup.Backup:
+    """The backup AI's state and limits (US-15, added CR-0013)."""
+    return backup.live_backup()
+
+
+def get_studio_status():
+    """Studio AI's quick status (the shared kit), for /api/ai/status and the admin screen."""
+    return studio_ai.status
 
 
 def get_reader() -> reader_mod.ArticleReader:
@@ -192,6 +206,13 @@ async def refresh(
     articles = select_for_ai(result.articles, keywords=keywords, known_urls=body.known_urls, now=now())
     fetched_at = iso(now())
     out = RefreshResponse(articles=articles, failed_sources=result.failed, fetched_at=fetched_at)
+    if body.curate and articles and isinstance(curator, backup.RoutedCurator):
+        batch = await _curate_batch(articles, sections, keywords, curator, fetched_at)  # AC-15.6: one Gemini call
+        if batch.mode != "studio":
+            out.cards = [r.card for r in batch.results if r.card is not None]
+            statuses = {r.ai_status for r in batch.results}
+            out.ai_status = next((s for s in ("offline", "not_configured", "error") if s in statuses), "ok")
+            return out
     if body.curate:
         done = await asyncio.gather(*(curate(a, sections, keywords, curator, fetched_at=fetched_at) for a in articles))
         out.cards = [c for c, _ in done if c is not None]
@@ -205,6 +226,48 @@ async def curate_one(body: CurateRequest, curator: Annotated[Curator | None, Dep
     """Curate one article into a card (US-3). Never fails because AI is offline: it answers a headline-only card."""
     card, status = await curate(body.article, body.sections, body.keywords, curator, fetched_at=iso(now()))
     return CurateResponse(card=card, ai_status=status)
+
+
+async def _curate_batch(
+    articles: Sequence, sections: Sequence[str], keywords: Sequence[str], curator: Curator | None, fetched_at: str
+) -> CurateBatchResponse:
+    if not isinstance(curator, backup.RoutedCurator):
+        return CurateBatchResponse(mode="studio")  # no backup set up: story by story, exactly as before
+    mode, answers = await curator.judge_batch(articles, sections, keywords)
+    if mode == "studio":
+        return CurateBatchResponse(mode="studio")
+    results: list[CurateBatchItem] = []
+    for a in articles:
+        if mode in ("offline", "error"):
+            card, status = headline_card(a, mode, fetched_at), mode
+        elif a.id in answers:
+            card, status = card_from_raw(a, answers[a.id], "gemini", fetched_at=fetched_at)
+        else:  # AC-15.6: missing from the reply: a headline-only card, with no extra call
+            card, status = headline_card(a, "error", fetched_at), "error"
+        results.append(CurateBatchItem(article_id=a.id, card=card, ai_status=status))
+    return CurateBatchResponse(mode=mode, results=results)  # type: ignore[arg-type]
+
+
+@app.post("/api/feed/curate-batch", response_model=CurateBatchResponse)
+async def curate_batch(body: CurateBatchRequest, curator: Annotated[Curator | None, Depends(get_curator)]):
+    """AC-15.6 (added CR-0013): while Studio AI answers, "studio" and nothing else (the app then curates story by story,
+    as before); while Gemini stands in, every story from one refresh in one call. Never fails because an AI is away."""
+    sections = [s for s in dict.fromkeys(body.sections) if s in feeds.SECTION_IDS]
+    keywords = [k.strip()[:60] for k in dict.fromkeys(body.keywords) if k and k.strip()]
+    return await _curate_batch(body.articles, sections, keywords, curator, iso(now()))
+
+
+@app.get("/api/ai/status")
+async def ai_status(b: Annotated[backup.Backup, Depends(get_backup)], studio_status: Annotated[Callable, Depends(get_studio_status)]):
+    """The app's offline note (AC-3.5): online while Studio AI or the backup can answer (AC-15.4). Same shape as before."""
+    if b.possible():
+        ready, _ = await b.gemini_ready()
+        if ready:
+            return JSONResponse({"configured": True, "online": True}, headers={"Cache-Control": "no-store"})
+    s = await studio_status(quick=True)
+    return JSONResponse(
+        {"configured": bool(s["configured"]) or b.possible(), "online": bool(s["online"])}, headers={"Cache-Control": "no-store"}
+    )
 
 
 @app.post("/api/feed/detail", response_model=detail_mod.DetailResponse)
@@ -643,3 +706,128 @@ async def change_market_sharing(body: SharingChange, _: AdminDep, shares: Sharin
     except sharing.SharingUnavailable as exc:
         raise _sharing_offline(exc) from exc
     return MarketSharing(share_kite=v.share_kite, updated_at=v.updated_at, saved_in_database=store.configured())
+
+
+# ---------- AI settings: the backup AI (US-15, added CR-0013) ----------
+class AdminAiToday(BaseModel):
+    day: str
+    requests: int
+    daily_limit: int
+    input_tokens: int
+    output_tokens: int
+    thinking_tokens: int
+    stories: int
+
+
+class AdminAiStudio(BaseModel):
+    configured: bool
+    online: bool
+    skipped_until: str | None = None
+
+
+class AdminAi(BaseModel):
+    backup_on: bool
+    model: str
+    daily_limit: int
+    updated_at: str | None = None
+    key_set: bool
+    key_hint: str
+    ready: bool
+    not_ready_reason: str
+    paused_until: str | None = None
+    pause_reason: str = ""
+    last_error: str = ""
+    last_error_at: str | None = None
+    last_ok_at: str | None = None
+    today: AdminAiToday
+    studio: AdminAiStudio
+    saved_in_database: bool
+
+
+class AdminAiChange(BaseModel):
+    backup_on: bool
+    model: str = Field(min_length=3, max_length=64)
+    daily_limit: int = Field(ge=0, le=ai_control.MAX_DAILY_LIMIT)
+
+
+def _ai_settings_offline(exc: Exception) -> HTTPException:
+    return HTTPException(
+        503,
+        detail={"code": "ai_settings_offline", "message": "The AI settings can't be reached right now. Nothing was changed; try again."},
+    )
+
+
+BackupDep = Annotated[backup.Backup, Depends(get_backup)]
+
+
+async def _admin_ai(b: backup.Backup, studio_status) -> AdminAi:
+    control = b.control
+    try:
+        s = await ai_control.settings(control)
+        pause = await control.load(ai_control.PAUSE_KEY) or {}
+        status = await control.load(ai_control.STATUS_KEY) or {}
+        skip = await control.load(ai_control.SKIP_KEY) or {}
+        day = ai_control.today_ist(now())
+        used = await control.usage(day)
+    except ai_control.ControlUnavailable as exc:
+        raise _ai_settings_offline(exc) from exc
+    ready, why = await b.gemini_ready()
+    until = ai_control.parse_iso(pause.get("until"))
+    active_pause = until is not None and until > now()
+    skip_until = ai_control.parse_iso(skip.get("until"))
+    try:
+        st = await studio_status(quick=True, timeout=backup.STUDIO_CHECK_SECONDS)
+    except Exception:
+        st = {"configured": studio_ai.configured(), "online": False}
+    return AdminAi(
+        backup_on=s.backup_on,
+        model=s.model,
+        daily_limit=s.daily_limit,
+        updated_at=s.updated_at,
+        key_set=bool(gemini.api_key()),
+        key_hint=gemini.key_hint(),
+        ready=ready,
+        not_ready_reason=why,
+        paused_until=pause.get("until") if active_pause else None,
+        pause_reason=str(pause.get("reason") or "") if active_pause else "",
+        last_error=str(status.get("last_error") or ""),
+        last_error_at=status.get("last_error_at"),
+        last_ok_at=status.get("last_ok_at"),
+        today=AdminAiToday(
+            day=used.day,
+            requests=used.requests,
+            daily_limit=s.daily_limit,
+            input_tokens=used.input_tokens,
+            output_tokens=used.output_tokens,
+            thinking_tokens=used.thinking_tokens,
+            stories=used.stories,
+        ),
+        studio=AdminAiStudio(
+            configured=bool(st.get("configured")),
+            online=bool(st.get("online")),
+            skipped_until=skip.get("until") if skip_until and skip_until > now() else None,
+        ),
+        saved_in_database=store.configured(),
+    )
+
+
+@app.get("/api/admin/ai", response_model=AdminAi)
+async def read_admin_ai(_: AdminDep, b: BackupDep, studio_status: Annotated[Callable, Depends(get_studio_status)]):
+    """AC-15.9 to AC-15.12: the AI settings screen (admin only, the same sign-in rule as News sources)."""
+    return await _admin_ai(b, studio_status)
+
+
+@app.put("/api/admin/ai", response_model=AdminAi)
+async def change_admin_ai(body: AdminAiChange, _: AdminDep, b: BackupDep, studio_status: Annotated[Callable, Depends(get_studio_status)]):
+    """AC-15.9, AC-15.10, AC-15.8: the backup switch, the model name and the daily limit; they apply at once on this server
+    and within 30 seconds on the others, with no release."""
+    try:
+        value = ai_control.AiSettings(backup_on=body.backup_on, model=body.model, daily_limit=body.daily_limit, updated_at=iso(now()))
+    except ValueError as exc:
+        msg = "Use the model's code from Google's docs, like gemini-3.5-flash-lite (letters, digits, dots and dashes)."
+        raise HTTPException(422, detail={"code": "bad_model", "message": msg}) from exc
+    try:
+        await ai_control.write(b.control, ai_control.SETTINGS_KEY, value.model_dump(mode="json"))
+    except ai_control.ControlUnavailable as exc:
+        raise _ai_settings_offline(exc) from exc
+    return await _admin_ai(b, studio_status)
