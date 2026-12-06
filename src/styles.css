@@ -725,6 +725,12 @@ p.rate-line { margin-top: 4px; }
 .ai-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 10px 0 4px; font-size: .92rem; }
 .ai-facts dt { color: var(--muted); }
 .ai-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ai-test { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 4px; }
+.ai-test .btn { min-height: 44px; }
+.ai-test-result { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0; font-size: .92rem; overflow-wrap: anywhere; }
+.ai-test-result svg { flex: none; margin-top: 2px; }
+.ai-test-result.ok { color: var(--teal); }
+.ai-test-result.bad { color: var(--danger); }
 .ai-form { padding-bottom: 16px; }
 .ai-form input[type="text"], .ai-form input[type="number"] {
   width: 100%; max-width: 360px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px;

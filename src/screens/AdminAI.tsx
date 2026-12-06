@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "../api";
-import { IconAlert } from "../components/Icons";
+import { IconAlert, IconCheck } from "../components/Icons";
 import { useMe } from "../me";
 import type { AdminAi } from "../types";
 
@@ -41,6 +41,57 @@ function studioLine(v: AdminAi): string {
   return v.studio.online ? "Answering now. It makes every card while it answers." : "Not answering right now.";
 }
 
+/** AC-16.5: one test every 10 seconds per button. */
+export const TEST_COOLDOWN_SECONDS = 10;
+
+/** US-16 (added CR-0014): a "Test connection" button and its result (OK and how long, or why not). */
+function TestConnection({ target, name, hint, onTested }: { target: "studio" | "gemini"; name: string; hint?: string; onTested?: () => void }) {
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [wait, setWait] = useState(0);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const run = async () => {
+    setRunning(true);
+    setResult(null);
+    try {
+      const r = await api.testAi(target);
+      setResult({ ok: r.ok, text: r.message });
+      setWait(TEST_COOLDOWN_SECONDS);
+      onTested?.();
+    } catch (e) {
+      const err = e as ApiError;
+      setResult({ ok: false, text: err.message || "The test couldn't run right now. Try again in a moment." });
+      if (err.status === 429) setWait(Number(/in (\d+) s/.exec(err.message)?.[1] ?? TEST_COOLDOWN_SECONDS));
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const label = running ? "Testing…" : wait > 0 ? `Test again in ${wait} s` : "Test connection";
+  return (
+    <>
+      <div className="ai-test">
+        <button type="button" className="btn" disabled={running || wait > 0} aria-label={`${label}: ${name}`} onClick={() => void run()}>
+          {label}
+        </button>
+        {hint && <span className="small muted">{hint}</span>}
+      </div>
+      {result && (
+        <p className={`ai-test-result ${result.ok ? "ok" : "bad"}`} role="status" data-testid={`test-${target}`}>
+          {result.ok ? <IconCheck width={16} height={16} aria-hidden="true" /> : <IconAlert width={16} height={16} aria-hidden="true" />}
+          <span>{result.text}</span>
+        </p>
+      )}
+    </>
+  );
+}
+
 /** US-15 (added CR-0013): the admin's AI settings, next to News sources. */
 export function AdminAI() {
   const me = useMe();
@@ -71,6 +122,15 @@ export function AdminAI() {
   useEffect(() => {
     if (me?.signedIn && me.role === "admin") void load();
   }, [me, load]);
+
+  /** After a Gemini test: today's tokens again, keeping any unsaved model or limit in the form. */
+  const refresh = useCallback(async () => {
+    try {
+      setData(await api.adminAi());
+    } catch {
+      /* keep what is shown */
+    }
+  }, []);
 
   const save = async (body: { backup_on: boolean; model: string; daily_limit: number }, done: string) => {
     setBusy(true);
@@ -130,6 +190,7 @@ export function AdminAI() {
           <div className="ai-panel">
             <h2 className="settings-h">Studio AI</h2>
             <p className="small" data-testid="studio-line">{studioLine(data)}</p>
+            <TestConnection target="studio" name="Studio AI" />
           </div>
 
           <div className="ai-panel">
@@ -161,6 +222,7 @@ export function AdminAI() {
             {!data.key_set && (
               <p className="small muted">In Vercel, open the distill project, Settings, Environment Variables, and add GEMINI_API_KEY for Production. The key is never shown here.</p>
             )}
+            <TestConnection target="gemini" name="Backup AI (Google Gemini)" hint={`Tests the saved model, ${data.model}. Works even with the switch off; not counted in the daily limit.`} onTested={() => void refresh()} />
           </div>
 
           <form className="ai-panel ai-form" onSubmit={submit} aria-label="Gemini model and daily limit" noValidate>

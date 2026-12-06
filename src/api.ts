@@ -1,5 +1,5 @@
 import type {
-  AdminAi, AdminSources, AiStatus, Article, Card, CurateBatchResult, DetailAnswer, HistoryRange, HistoryResult, Instrument, MarketSharing, PersonSource, PricesResult, Section,
+  AdminAi, AdminSources, AiTestResult, AiStatus, Article, Card, CurateBatchResult, DetailAnswer, HistoryRange, HistoryResult, Instrument, MarketSharing, PersonSource, PricesResult, Section,
   UserState,
 } from "./types";
 
@@ -72,4 +72,5 @@ export const api = {
   adminAi: () => call<AdminAi>("/api/admin/ai"),
   setAdminAi: (body: { backup_on: boolean; model: string; daily_limit: number }) =>
     call<AdminAi>("/api/admin/ai", { method: "PUT", body: JSON.stringify(body) }),
+  testAi: (target: "studio" | "gemini") => call<AiTestResult>(`/api/admin/ai/test/${target}`, { method: "POST" }),
 };
