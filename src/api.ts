@@ -1,5 +1,5 @@
 import type {
-  AdminSources, AiStatus, Article, Card, DetailAnswer, HistoryRange, HistoryResult, Instrument, MarketSharing, PersonSource, PricesResult, Section,
+  AdminAi, AdminSources, AiStatus, Article, Card, CurateBatchResult, DetailAnswer, HistoryRange, HistoryResult, Instrument, MarketSharing, PersonSource, PricesResult, Section,
   UserState,
 } from "./types";
 
@@ -43,6 +43,8 @@ export const api = {
     post<{ articles: Article[]; failed_sources: string[]; fetched_at: string }>("/api/feed/refresh", body),
   curate: (body: { article: Article; sections: string[]; keywords: string[] }) =>
     post<{ card: Card | null; ai_status: AiStatus }>("/api/feed/curate", body),
+  // US-15 (CR-0013): every new story at once; "studio" means curate story by story with `curate`, as before
+  curateBatch: (body: { articles: Article[]; sections: string[]; keywords: string[] }) => post<CurateBatchResult>("/api/feed/curate-batch", body),
   // US-13 (CR-0011): one story's detailed summary, read from its article on the server
   detail: (body: { url: string; title: string; source_name: string }) => post<DetailAnswer>("/api/feed/detail", body),
   merge: (cards: Card[], new_cards: Card[]) => post<{ cards: Card[] }>("/api/feed/merge", { cards, new_cards }),
@@ -66,4 +68,8 @@ export const api = {
   marketSharing: () => call<MarketSharing>("/api/admin/market-sharing"),
   setMarketSharing: (share_kite: boolean) =>
     call<MarketSharing>("/api/admin/market-sharing", { method: "PUT", body: JSON.stringify({ share_kite }) }),
+  // US-15 (CR-0013): the AI settings screen (admin only)
+  adminAi: () => call<AdminAi>("/api/admin/ai"),
+  setAdminAi: (body: { backup_on: boolean; model: string; daily_limit: number }) =>
+    call<AdminAi>("/api/admin/ai", { method: "PUT", body: JSON.stringify(body) }),
 };

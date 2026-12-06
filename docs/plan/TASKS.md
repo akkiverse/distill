@@ -197,3 +197,16 @@ Pushed to `cr/0010-news-sources` after each task.
 | 10 | Records (spec, CR, ADR-0009, architecture, test report, changelog), pull request, preview | all | Yes |
 
 - [ ] Tag pending: add tag v0.9.0 on 669ccea and a GitHub Release from a local session.
+
+## CR-0013: Gemini backup AI when Studio AI is offline (I12)
+
+| # | Task | Serves | Done |
+|---|---|---|---|
+| 1 | Issue #27 (US-15), milestone v0.10.0; branch `cr/0013-gemini-backup` from `main`; CR-0013 with the plan and file list before code; `google-genai` added | all | Yes |
+| 2 | `ai_control.py`: settings, pause, skip window, atomic daily count, token totals, cache (memory and Postgres) | AC-15.1, AC-15.7, AC-15.8 | Yes |
+| 3 | `gemini.py`: the Gemini adapter, thinking and temperature per model, error sorting | AC-15.5, AC-15.8 | Yes |
+| 4 | `backup.py`: Studio AI first with the 5-second check, Gemini for one story, a batch and detailed summaries | AC-15.1 to AC-15.7 | Yes |
+| 5 | Routes: curate-batch, AI status with the backup, admin AI; refresh with `curate: true` batches | AC-15.4, AC-15.6, AC-15.9 to AC-15.11 | Yes |
+| 6 | Interface: batch-first refresh, AI settings screen, links, the admin's Gemini label | AC-15.3, AC-15.6, AC-15.9 to AC-15.11 | Yes |
+| 7 | Tests (54 pytest, 10 Vitest), full suites, build, lint; visual check at 375 and 1280 px, light and dark | all | Yes |
+| 8 | Records (spec, CR, ADR-0010, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |

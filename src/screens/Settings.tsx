@@ -64,7 +64,7 @@ export function Settings() {
       <h2 className="settings-h">Sources</h2>
       <p className="muted lede">Choose which news sources feed your Distill. Everything is on until you switch it off; your choice follows you to every device and changes only your own feed.</p>
       {me && me.role === "admin" && (
-        <p className="small"><a href="#/admin/sources">Manage the source list (admin)</a></p>
+        <p className="small"><a href="#/admin/sources">Manage the source list (admin)</a> · <a href="#/admin/ai">AI settings (admin)</a></p>
       )}
       {me === null || (list === null && !error) ? (
         <p className="muted" role="status">Loading sources…</p>

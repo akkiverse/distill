@@ -80,6 +80,7 @@ External services sit behind adapters so they can be mocked in tests and demos a
 | Publisher article pages | `ArticleReader` (`HttpArticleReader`; `MockReader` in tests) | Live, no key; unreadable pages keep the short summary *(added CR-0011)* | Nothing |
 | Studio AI, detailed summaries | `Detailer` (`StudioAIDetailer`; `MockDetailer` in tests) | Live with the same shared AI variables as the curator *(added CR-0011)* | Nothing more |
 | Studio AI | `Curator` (`StudioAICurator`) | Live when `AI_ENDPOINTS` and `AI_GATEWAY_KEY` are linked; otherwise headline-only cards | Link the shared AI variables to the project |
+| Google Gemini (backup AI) | `GeminiBackend` (`GoogleGemini`; `MockGemini` in tests), behind `RoutedCurator` / `RoutedDetailer` *(added CR-0013)* | Off until `GEMINI_API_KEY` is set; then used only when Studio AI doesn't answer, within the admin's switch and daily limit | Founder adds `GEMINI_API_KEY` in Vercel (Production) and keeps the Gemini project's spend cap |
 | Account database (Neon) | `Store` (`PostgresStore`; `MemoryStore` in tests) | Live in Production when `DATABASE_URL` is set; previews and local runs stay device-only | Done: the founder connected Neon to the project (Production) |
 | Market prices (Market Gateway via a shared Neon database) | `MarketData` (`PostgresMarket`; `FakeMarket` in tests) | Off until `MARKET_DATABASE_URL` is set: the Watchlist says "Price source not set up yet" and the strip stays hidden. Reads the gateway's `category` and `market_calendar` (Market Gateway E1) when they exist | Founder runs the Market Gateway and adds `MARKET_DATABASE_URL` (the contract's `app` role) in Vercel, Production |
 | Studio Accounts | `middleware.js`, `studio_auth.py` | Live | Founder adds Distill's live address in hub admin and turns sign-in on |
@@ -189,3 +190,25 @@ flowchart LR
 | Interface | Rupees-first text, arrows, small and big graphs, admin switch; today's points read with the prices | `src/rupees.ts`, `src/components/Trend.tsx`, `src/components/ShareSwitch.tsx`, `src/prices.tsx` |
 
 Integrations: the market database now also gives the `FX:USDINR` row and `price_points` (Market Gateway E4), both optional; without them Distill behaves as v0.8.0 apart from the rupee symbol and arrows. See [ADR-0009](../adr/0009-rupee-prices-history-and-zerodha-sharing.md).
+
+## CR-0013: Gemini backup AI
+
+```mermaid
+flowchart LR
+  App[React app] -->|curate-batch, curate, detail| API[FastAPI]
+  API --> Router[backup.py router]
+  Router -->|first, 5 s check| Studio[Studio AI kit, unchanged]
+  Router -->|only when Studio AI doesn't answer| Gemini[gemini.py, google-genai]
+  Router --> Control[ai_control.py]
+  Control --> DB[(Neon: distill_settings, distill_ai_usage, distill_ai_cache)]
+```
+
+| Part | Job | Where |
+|---|---|---|
+| Router | Studio AI first; skip it 5 minutes after it fails; Gemini for one story, a batch, or a detailed summary; cache | `backend/distill/backup.py` |
+| Gemini adapter | `google-genai` async client, flat JSON schema, thinking and temperature per model, error sorting | `backend/distill/gemini.py` |
+| AI control | Settings, pause, skip window, atomic daily count, token totals, cache (Postgres or memory) | `backend/distill/ai_control.py` |
+| Routes | `POST /api/feed/curate-batch`, `/api/ai/status` (with the backup), `/api/ai/studio-status`, `GET, PUT /api/admin/ai` | `backend/distill/app.py` |
+| AI settings screen | Switch, key status, model, daily limit, today's use, pause and errors | `src/screens/AdminAI.tsx` |
+
+Decision: [ADR-0010](../adr/0010-gemini-backup-ai.md).

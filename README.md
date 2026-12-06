@@ -13,9 +13,9 @@ Distill is a purposeful alternative to scrolling social media for news. You pick
 
 | | |
 |---|---|
-| Stage | Live: v0.9.0, released 27 Nov 2026 ([live app](https://distill-akkiverse.vercel.app)) |
-| Acceptance tests | 355 of 355 passing on `main` (v0.9.0) ([report](docs/quality/TEST-REPORT.md)) |
-| Latest change | [CR-0012](docs/changes/CR-0012-rupees-and-trends.md): Prices in rupees first, dollars in brackets, with a trend graph (E11, released in v0.9.0) |
+| Stage | Live: v0.10.0, released 6 Dec 2026 ([live app](https://distill-akkiverse.vercel.app)) |
+| Acceptance tests | 419 of 419 passing on `main` (v0.10.0) ([report](docs/quality/TEST-REPORT.md)) |
+| Latest change | [CR-0013](docs/changes/CR-0013-gemini-backup-ai.md): Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12, released in v0.10.0) |
 
 ## Stack
 
@@ -30,7 +30,7 @@ npm ci && npm run dev                     # interface on http://localhost:5173 (
 uv run pytest && npm test                 # all acceptance tests
 ```
 
-Without `AI_ENDPOINTS` and `AI_GATEWAY_KEY` the app shows headline-only cards and "AI is offline right now". Without `DATABASE_URL` (the Neon database, set for Production only) everything is kept on the device only; set `DISTILL_MEMORY_STORE=1` to try sync locally with a memory store. The database tests start a throwaway local Postgres if one is installed.
+Without `AI_ENDPOINTS` and `AI_GATEWAY_KEY` the app shows headline-only cards and "AI is offline right now". Without `DATABASE_URL` (the Neon database, set for Production only) everything is kept on the device only; set `DISTILL_MEMORY_STORE=1` to try sync locally with a memory store. The database tests start a throwaway local Postgres if one is installed. `GEMINI_API_KEY` (Production only) turns on the Gemini backup AI, used only when Studio AI doesn't answer and controlled on the admin's AI settings screen (`#/admin/ai`); without it Distill uses Studio AI alone.
 
 ## How this repo is organised
 

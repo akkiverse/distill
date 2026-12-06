@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-06
+
+### Added
+- I12: Google Gemini stands in automatically when Studio AI (the founder's own AI server) doesn't answer, for feed cards and detailed summaries, with one call per refresh, a cache, a daily request limit and a 15-minute pause if Gemini's spend cap is reached. Readers see no difference. A new admin screen, AI settings, has the backup switch, the key's status, the model name, the daily limit and today's use. See [CR-0013](docs/changes/CR-0013-gemini-backup-ai.md).
+
 ## [0.9.0] - 2026-11-27
 
 ### Added
@@ -89,6 +94,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - First version (MVP), built from the approved spec. See [CR-0001](docs/changes/CR-0001-mvp.md).
 
+[0.10.0]: https://github.com/akkiverse/distill/pull/28
 [0.9.0]: https://github.com/akkiverse/distill/pull/26
 [0.8.0]: https://github.com/akkiverse/distill/pull/24
 [0.7.0]: https://github.com/akkiverse/distill/pull/22

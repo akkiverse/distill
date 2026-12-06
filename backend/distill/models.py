@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 AiStatus = Literal["ok", "offline", "not_configured", "error"]
+AiBy = Literal["studio", "gemini"]  # which AI made a card (AC-15.3, added CR-0013)
 DetailState = Literal["ready", "unavailable"]  # AC-13.4 (added CR-0011)
 
 
@@ -73,6 +74,7 @@ class Card(BaseModel):
     detail_summary: str = Field(default="", max_length=900)  # the longer summary, about 4 to 5 sentences (AC-13.5)
     detail_points: list[str] = Field(default_factory=list, max_length=10)  # up to 10 bullet points (AC-13.6)
     detail_tries: int = 0  # unusable AI answers so far; after 2 the story keeps its short summary (AC-13.4)
+    ai_by: AiBy | None = None  # AC-15.3 (added CR-0013): "studio" or "gemini"; absent on cards made by v0.9.0 and on headline-only cards
 
 
 class Topics(BaseModel):
@@ -157,6 +159,28 @@ class CurateRequest(BaseModel):
 class CurateResponse(BaseModel):
     card: Card | None  # None: the AI judged the story not useful (relevance below 0.5)
     ai_status: AiStatus
+
+
+class CurateBatchRequest(BaseModel):
+    """AC-15.6 (added CR-0013): all new stories from one refresh, for one Gemini call when Gemini stands in."""
+
+    articles: list[Article] = Field(min_length=1, max_length=15)
+    sections: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)
+
+
+class CurateBatchItem(BaseModel):
+    article_id: str
+    card: Card | None
+    ai_status: AiStatus
+
+
+class CurateBatchResponse(BaseModel):
+    """mode "studio": Studio AI is answering; nothing here, so the app curates story by story as before (AC-15.1).
+    "gemini": every story answered here from one call. "offline" / "error": headline-only cards for every story."""
+
+    mode: Literal["studio", "gemini", "offline", "error"]
+    results: list[CurateBatchItem] = Field(default_factory=list)
 
 
 class MergeRequest(BaseModel):

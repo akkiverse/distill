@@ -157,6 +157,7 @@ export function AdminSources() {
     <section aria-labelledby="admin-title" className="admin-sources">
       <h1 id="admin-title" className="screen-title">News sources</h1>
       <p className="muted lede">The sources Distill reads for everyone. Each person can switch them on or off in Settings; paused sources are not read at all.</p>
+      <p className="small"><a href="#/admin/ai">AI settings</a></p>
       {data && !data.saved_in_database && (
         <p className="note"><IconAlert width={16} height={16} />No account database here: changes last only until this server restarts.</p>
       )}

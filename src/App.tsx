@@ -5,6 +5,7 @@ import { Strip } from "./components/Strip";
 import { ThemeSwitch } from "./components/ThemeSwitch";
 import { useMe } from "./me";
 import { PricesProvider } from "./prices";
+import { AdminAI } from "./screens/AdminAI";
 import { AdminSources } from "./screens/AdminSources";
 import { Feed } from "./screens/Feed";
 import { Item } from "./screens/Item";
@@ -58,8 +59,9 @@ function Shell() {
   else if (route === "/topics") screen = <Topics />;
   else if (route === "/settings") screen = <Settings />; // US-12 (CR-0010)
   else if (route === "/admin/sources") screen = <AdminSources />;
+  else if (route === "/admin/ai") screen = <AdminAI />; // US-15 (CR-0013)
   else screen = <Feed />;
-  const active = route.startsWith("/post/") ? "/" : onWatchlist || onItem ? "/watchlist" : route === "/settings" || route === "/admin/sources" ? "/topics" : route;
+  const active = route.startsWith("/post/") ? "/" : onWatchlist || onItem ? "/watchlist" : route === "/settings" || route.startsWith("/admin/") ? "/topics" : route;
   const isFeed = active === "/";
 
   // AC-10.1, AC-10.11: the strip on every screen, on the Feed only, or off; prices are read only while some are on screen (AC-9.9).

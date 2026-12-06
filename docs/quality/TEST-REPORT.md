@@ -1,8 +1,8 @@
 # Distill: Test report
 
-**Run:** 2026-11-27 · **Commit:** latest on `cr/0012-rupees-trend` (CR-0012) · **Result:** 355 of 355 tests passing (229 pytest, 126 Vitest); every acceptance criterion covered (AC-14.1 to AC-14.12 added; AC-9.4, AC-9.8, AC-9.13 changed) · **Database tests:** against throwaway local Postgres databases started by the test run · **Build:** `npm run build` passes (JS 77 kB gzipped); Ruff lint and format clean
+**Run:** 2026-12-06 · **Commit:** latest on `cr/0013-gemini-backup` (CR-0013) · **Result:** 419 of 419 tests passing (283 pytest, 136 Vitest); every acceptance criterion covered (AC-15.1 to AC-15.12 added) · **Database tests:** against throwaway local Postgres databases started by the test run (`DISTILL_REQUIRE_PG=1`) · **Build:** `npm run build` passes (JS 79 kB gzipped); Ruff lint and format clean
 
-Previous runs: CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
+Previous runs: CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
 
 ## Traceability: acceptance criteria to tests
 
@@ -119,6 +119,18 @@ Previous runs: CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257
 | AC-14.10 | `test_us14_rupees_trend.py::test_ac_14_10_unreadable_switch_means_founder_only`, `::test_ac_14_10_switch_is_read_at_most_every_30_seconds`, `::test_ac_14_9_postgres_switch` (unreachable database) | Pass |
 | AC-14.11 | `test_us14_rupees_trend.py::test_ac_14_11_each_watchlist_stays_private` | Pass |
 | AC-14.12 | `test_us14_rupees_trend.py::test_compat_v080_watchlist_and_prices_unchanged`; `us14_rupees.test.tsx` "AC-14.12"; every earlier suite unchanged and passing; visual check below | Pass |
+| AC-15.1 | `test_us15_backup_ai.py::test_ac_15_1_studio_ai_first_and_gemini_not_called`, `test_ac_15_1_check_once_a_minute_while_studio_answers`, `test_ac_15_1_check_uses_5_seconds_and_kit_defaults_stay`, `test_ac_15_1_studio_skipped_for_5_minutes_on_every_server`, `test_ac_15_1_studio_failing_mid_call_hands_over_to_gemini`, `test_ac_15_1_studio_answers_through_the_real_kit_unchanged`; `us15_backup_ai.test.tsx` "AC-15.1, AC-15.6" | Pass |
+| AC-15.2 | `test_ac_15_2_bad_studio_answer_is_not_sent_to_gemini`, `test_ac_15_2_gemini_answers_get_the_same_checks`, `test_ac_15_2_gemini_writes_detailed_summaries` | Pass |
+| AC-15.3 | `test_ac_15_3_each_card_records_its_ai`; `us15_backup_ai.test.tsx` "AC-15.3" (admin sees the Gemini line, a reader doesn't) | Pass |
+| AC-15.4 | `test_ac_15_4_both_away_gives_headline_cards_without_calls`, `test_ac_15_4_switched_off_or_no_key_means_offline`, `test_ac_15_4_status_says_online_while_gemini_can_answer`, `test_ac_15_4_status_without_gemini_is_as_before`; `us15_backup_ai.test.tsx` "AC-15.4"; earlier AC-3.4, AC-3.5 and AC-13.9 tests unchanged | Pass |
+| AC-15.5 | `test_ac_15_5_thinking_and_temperature_per_model`, `test_ac_15_5_google_adapter_builds_a_low_cost_request`, `test_ac_15_5_google_errors_are_sorted` (7 cases), `test_ac_15_5_output_limits`, `test_ac_15_5_schemas_are_flat`, `test_ac_15_5_at_most_three_requests_at_once`, `test_ac_15_5_token_use_logged_and_counted_never_the_key` | Pass |
+| AC-15.6 | `test_ac_15_6_batch_is_one_call_mapped_back_by_id`, `test_ac_15_6_batch_while_studio_answers_changes_nothing`, `test_ac_15_6_cut_off_answer_keeps_complete_stories`, `test_ac_15_6_unknown_and_repeated_ids_are_ignored`, `test_ac_15_6_unusable_batch_answer_gives_headline_cards`, `test_ac_15_6_refresh_with_curate_batches_on_gemini`; `us15_backup_ai.test.tsx` "AC-15.6" | Pass |
+| AC-15.7 | `test_ac_15_7_detailed_summary_cached_for_the_next_reader`, `test_ac_15_7_studio_summary_saves_a_gemini_call_later`, `test_ac_15_7_cache_expires`, `test_ac_15_7_curation_shared_only_for_the_same_topics`, `test_ac_15_2_gemini_writes_detailed_summaries` (8,000 characters) | Pass |
+| AC-15.8 | `test_ac_15_8_spend_limit_pauses_15_minutes_without_retry` (429 and 402), `test_ac_15_8_server_error_one_retry_after_2_seconds`, `test_ac_15_8_other_errors_no_retry_and_shown_to_admin`, `test_ac_15_8_daily_limit`, `test_ac_15_8_unreadable_settings_mean_no_gemini`, `test_ac_15_8_postgres_state_shared_by_servers` (real Postgres, two servers, atomic count) | Pass |
+| AC-15.9 | `test_ac_15_9_admin_only`, `test_ac_15_9_switch_off_stops_gemini`; `us15_backup_ai.test.tsx` "AC-15.9" (2) | Pass |
+| AC-15.10 | `test_ac_15_10_key_shown_only_as_its_last_four`, `test_ac_15_10_model_name_default_and_editable`; `us15_backup_ai.test.tsx` "AC-15.10" (2) | Pass |
+| AC-15.11 | `test_ac_15_11_screen_shows_todays_use_and_studio`, `test_ac_15_11_settings_unreachable_on_save`; `us15_backup_ai.test.tsx` "AC-15.11" | Pass |
+| AC-15.12 | `test_ac_15_12_without_a_key_everything_is_as_before`, `test_ac_15_12_batch_route_with_plain_studio_curator`, `test_ac_15_12_response_shapes_unchanged`, `test_ac_15_12_cards_from_v0_9_0_and_back`; `us15_backup_ai.test.tsx` "AC-15.12"; every earlier suite passing (one AC-11.7 test now lists `ai_by` among the optional fields added later) | Pass |
 | AC-9.8 with CR-0006 | `test_us10_watchlist_strip.py::test_ac_9_8_india_gold_rate_and_bonds_are_founder_only` (MCX gold rate and Sovereign Gold Bonds come from Zerodha) | Pass |
 | Compatibility (CR-0006) | Account copies and device copies saved by v0.4.0 (`AC-10.12` tests above); a copy saved by v0.5.0 validates against v0.4.0's watchlist model, so a rollback stays safe | Pass |
 | Compatibility (CR-0005) | `test_us9_watchlist.py::test_compat_v030_copy_loads_with_empty_watchlist` (account copy from v0.3.0; a v0.3.0 device can't wipe the list); `us9_prices.test.tsx` "CR-0005: a device copy saved by v0.3.0" | Pass |
@@ -196,7 +208,19 @@ The production build served locally with the API answered by sample data (prices
 - [x] Empty and error states for the graph ("No graph yet today", "Not enough prices yet", "Price graphs start once the price service keeps a history", "can't be loaded right now")
 - [x] No motion added
 
+## Visual check (CR-0013)
+
+Built UI served locally (`vite preview`) with the API answered by Playwright, at 375 px and 1280 px, light and dark: the AI settings screen with Studio AI not answering, Gemini paused after a 429 (with its reason), the key set, and today's use. Fix made after looking: the model and limit boxes used the browser's plain inputs; they now match the app's other text boxes (44 px tall, rounded, focus ring). No sideways scroll at either width.
+
+## Design checklist (CR-0013)
+- [x] Existing tokens and components only (panels, switch row, notes, the failing colour); light and dark checked
+- [x] Labelled fields, a real switch (`role="switch"`), errors in `role="alert"`, status lines in `role="status"`
+- [x] Tap targets at least 44 px (switch row 48 px, inputs 44 px, Save button)
+- [x] Plain-English copy for every state: ready, off, paused (with Google's reason), daily limit used, settings unreadable, no key
+- [x] No motion added; readers see no change on cards
+
 ## Releases
+- v0.10.0 (2026-12-06): CR-0013 Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12), 419 of 419 tests passing, released through [PR #28](https://github.com/akkiverse/distill/pull/28).
 - v0.9.0 (2026-11-27): CR-0012 prices in rupees first, dollars in brackets, with a trend graph (E11), 355 of 355 tests passing, released through [PR #26](https://github.com/akkiverse/distill/pull/26).
 - v0.8.0 (2026-11-27): CR-0011 detailed story summaries in bullet points (E10), 308 of 308 tests passing, released through [PR #24](https://github.com/akkiverse/distill/pull/24).
 - v0.7.0 (2026-11-27): CR-0010 news sources master list in admin and on/off per person in Settings (E9), 257 of 257 tests passing, released through [PR #22](https://github.com/akkiverse/distill/pull/22).

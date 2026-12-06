@@ -15,7 +15,7 @@ from typing import Any, Protocol
 from pydantic import BaseModel, Field, ValidationError
 
 from . import prompts, studio_ai, visuals
-from .models import AiStatus, Article, Card, KeyFigure
+from .models import AiBy, AiStatus, Article, Card, KeyFigure
 from .textutil import numbers_in, shorten, story_key
 
 log = logging.getLogger("distill.curator")
@@ -128,6 +128,17 @@ async def curate(
     except studio_ai.AIError as exc:
         log.info("AI error for %s: %s", article.id, exc.code)
         return headline_card(article, "error", fetched_at), "error"
+    by = raw.get("_by", "studio") if isinstance(raw, dict) else "studio"  # AC-15.3 (added CR-0013): which AI made it
+    return card_from_raw(article, raw, by, fetched_at=fetched_at)
+
+
+def card_from_raw(article: Article, raw: Any, by: AiBy, *, fetched_at: str | None = None) -> tuple[Card | None, AiStatus]:
+    """The same checks for an answer from either AI (AC-3.2, AC-3.3, AC-11.4, AC-11.5; AC-15.2)."""
+    if by == "gemini" and isinstance(raw, dict):
+        # A batch answer for a story below 0.5 carries only its id and relevance (AC-15.6).
+        rel = raw.get("relevance")
+        if isinstance(rel, int | float) and not isinstance(rel, bool) and 0 <= rel < MIN_RELEVANCE:
+            return None, "ok"
     try:
         v = _Verdict.model_validate(raw)
     except ValidationError:
@@ -153,6 +164,7 @@ async def curate(
             ai_status="ok",
             cover=visuals.checked_cover(v.cover),
             visual=visuals.checked_visual(v.visual, article),
+            ai_by=by,
         ),
         "ok",
     )
