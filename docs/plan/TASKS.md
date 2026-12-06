@@ -210,3 +210,4 @@ Pushed to `cr/0010-news-sources` after each task.
 | 6 | Interface: batch-first refresh, AI settings screen, links, the admin's Gemini label | AC-15.3, AC-15.6, AC-15.9 to AC-15.11 | Yes |
 | 7 | Tests (54 pytest, 10 Vitest), full suites, build, lint; visual check at 375 and 1280 px, light and dark | all | Yes |
 | 8 | Records (spec, CR, ADR-0010, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
+- [ ] Tag pending: add tag v0.10.0 on 0ef6af1 and a GitHub Release from a local session.
