@@ -1,4 +1,5 @@
-import { sectionLabel, useDistill } from "../state";
+import { memo, useEffect, useRef } from "react";
+import { sectionLabel, useCardContext } from "../state";
 import { clock, hasTime, publishedLabel, timeAgo } from "../time";
 import type { Card } from "../types";
 import { Cover } from "./Cover";
@@ -14,7 +15,7 @@ const HEADLINE_ONLY: Record<string, string> = {
 };
 
 export function SaveButton({ card }: { card: Card }) {
-  const { toggleSave } = useDistill();
+  const { toggleSave } = useCardContext();
   return (
     <button type="button" className="icon-btn save-btn" aria-pressed={card.saved} onClick={(e) => { e.stopPropagation(); void toggleSave(card.id); }}
       aria-label={card.saved ? `Unsave “${card.title}”` : `Save “${card.title}”`}>
@@ -51,7 +52,7 @@ export const NOT_AVAILABLE = "Detailed summary not available for this source"; /
 
 /** AC-13.4, AC-13.8, AC-13.9: what a summarised card without its detailed points says about them. */
 export function DetailNote({ card }: { card: Card }) {
-  const { aiOnline, detailOff } = useDistill();
+  const { aiOnline, detailOff } = useCardContext();
   if (card.detail_status === "ready" || card.ai_status !== "ok" || !card.summary) return null;
   if (card.detail_status === "unavailable") return <p className="detail-note">{NOT_AVAILABLE}</p>;
   if (aiOnline === false || detailOff) return null; // AC-13.9: with the AI away, the card is just as before
@@ -64,12 +65,18 @@ export const hasDetail = (card: Card) => card.detail_status === "ready" && (card
  * One story. In the Feed (`feed`), a story with its detailed summary shows it as bullet-point slides only (AC-13.6);
  * elsewhere (Saved) the card looks as before, with the longer summary in place of the short one (AC-13.5).
  */
-export function CardView({ card, index = 0, feed = false }: { card: Card; index?: number; feed?: boolean }) {
-  const { sections } = useDistill();
+function CardViewInner({ card, index = 0, feed = false }: CardProps) {
+  const { sections } = useCardContext();
   const summarised = card.ai_status === "ok" && !!card.summary;
   const detailed = summarised && hasDetail(card);
+  // AC-17.7: a card slides in the first time it is drawn in a visit, not again when the reader comes back to it.
+  const enter = useRef(!drawn.has(card.id));
+  useEffect(() => {
+    drawn.add(card.id);
+  }, [card.id]);
+  const cls = `card${summarised ? "" : " plain"}${enter.current ? " enter" : ""}`;
   return (
-    <article className={summarised ? "card" : "card plain"} style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }} data-testid="card">
+    <article className={cls} style={enter.current ? { animationDelay: `${Math.min(index, 6) * 40}ms` } : undefined} data-testid="card">
       {summarised && <Cover card={card} />}
       <div className="card-meta">
         <span className="source">{card.source_name}</span>
@@ -103,3 +110,20 @@ export function CardView({ card, index = 0, feed = false }: { card: Card; index?
     </article>
   );
 }
+
+interface CardProps {
+  card: Card;
+  index?: number;
+  feed?: boolean;
+}
+
+/** Cards already drawn in this visit (AC-17.7). */
+const drawn = new Set<string>();
+
+/**
+ * AC-17.6: a card is redrawn only when its own story changes (or its place among the first few, which sets the entrance
+ * delay), never because another card, the refresh progress or a sync changed.
+ */
+export const CardView = memo(CardViewInner, (a, b) =>
+  a.card === b.card && !!a.feed === !!b.feed && Math.min(a.index ?? 0, 6) === Math.min(b.index ?? 0, 6),
+);

@@ -1,6 +1,6 @@
 # Distill: Architecture
 
-Last updated by CR-0006.
+Last updated by CR-0015 (see the CR sections at the end).
 
 ## Context
 
@@ -220,3 +220,32 @@ Decision: [ADR-0010](../adr/0010-gemini-backup-ai.md).
 | 10-second limit | Per button, in this server's memory and the `distill_settings` row `ai_test_last` | `backend/distill/ai_test.py` |
 | Route | `POST /api/admin/ai/test/{studio|gemini}` (admin only; 429 `too_soon`) | `backend/distill/app.py` |
 | Buttons | "Test connection" in each box, countdown, result line; today's counts refreshed after a Gemini test | `src/screens/AdminAI.tsx` |
+
+## CR-0015: sign-in check without the hub, one sync at a time, lighter screens
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant M as middleware.js (Vercel, Mumbai)
+  participant H as Studio Accounts hub (US)
+  participant A as FastAPI /api (Singapore)
+  B->>M: page or /api request with studio_session
+  M->>M: check the token with HUB_KEYS (built in)
+  alt valid session
+    M-->>A: pass through (no hub call)
+    A->>A: who is it: same HUB_KEYS check
+  else no valid session
+    M->>H: sign-in switch (cached 1 min)
+    M-->>B: sign-in page, or 401 under /api
+  end
+  Note over M,H: only an unknown key id fetches /api/auth/jwks.json (4 s limit)
+```
+
+| Part | Job | Where |
+|---|---|---|
+| Session check | Built-in hub key first, hub key list only for an unknown key; session before the switch; `/assets/` public ([ADR-0011](../adr/0011-local-session-check-and-sync-coalescing.md)) | `middleware.js`, `backend/distill/studio_auth.py` |
+| Re-sign-in | A "sign in" answer after the session ran out reloads through sign-in once and restores the screen | `src/session.ts`, `src/api.ts`, `src/me.ts`, `src/main.tsx` |
+| Sync | One at a time; newer copy re-sent instead of overwritten; background changes coalesced (0.8 s) and flushed when the page is hidden; unchanged objects kept (`keepSame`) | `src/state.tsx` |
+| Cards | Card context (sections, AI flags, save) and memoised `CardView`; entrance animation on first draw only; stories shown as they are summarised | `src/state.tsx`, `src/components/CardView.tsx` |
+| Screens | Scroll place for Feed, Saved, Watchlist; one AI status timer drives the banner; solid surfaces and a fixed aurora layer | `src/App.tsx`, `src/styles.css` |
+

@@ -1,4 +1,4 @@
-import { sectionLabel, useDistill } from "../state";
+import { sectionLabel, useCardContext } from "../state";
 import type { Card } from "../types";
 import { Diagram, drawable } from "./Diagram";
 import { IconSection } from "./Icons";
@@ -15,7 +15,7 @@ export const coverText = (card: Card, topic: string) => (typeof card.cover === "
 
 /** AC-11.4: the cover band of an AI-summarised card, in its topic's colour, with the compact diagram when there is one. */
 export function Cover({ card, large = false }: { card: Card; large?: boolean }) {
-  const { sections } = useDistill();
+  const { sections } = useCardContext();
   const topic = sectionLabel(card.topic_section, sections);
   const visual = !large && drawable(card.visual) ? card.visual : null;
   return (

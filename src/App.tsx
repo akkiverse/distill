@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { watchAiStatus } from "./ai-status.js";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconBookmark, IconFeed, IconPrices, IconSettings, IconTopics, IconX } from "./components/Icons";
 import { Strip } from "./components/Strip";
 import { ThemeSwitch } from "./components/ThemeSwitch";
@@ -17,18 +16,35 @@ import { Watchlist } from "./screens/Watchlist";
 import { DistillProvider, useDistill } from "./state";
 import { pinnedKeys, stripSetting } from "./watch";
 
+/** AC-17.7: list screens the reader comes back to keep their place; every other screen opens at the top. */
+export const KEEPS_PLACE = new Set(["/", "/saved", "/watchlist"]);
+
 export function useHashRoute(): string {
   const [route, setRoute] = useState(() => window.location.hash.replace(/^#/, "") || "/");
+  const current = useRef(route);
+  const places = useRef(new Map<string, number>());
+  const target = useRef<number | null>(null);
   useEffect(() => {
     const on = () => {
-      setRoute(window.location.hash.replace(/^#/, "") || "/");
-      window.scrollTo({ top: 0 });
+      const next = window.location.hash.replace(/^#/, "") || "/";
+      places.current.set(current.current, window.scrollY);
+      current.current = next;
+      target.current = KEEPS_PLACE.has(next) ? places.current.get(next) ?? 0 : 0;
+      setRoute(next);
     };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
+  // After the new screen is drawn and before it shows, so the reader never sees a jump.
+  useLayoutEffect(() => {
+    if (target.current === null) return;
+    window.scrollTo({ top: target.current });
+    target.current = null;
+  }, [route]);
   return route;
 }
+
+export const AI_BANNER = "AI is offline right now. New stories show as headlines until it's back.";
 
 const NAV = [
   { href: "#/", route: "/", label: "Feed", Icon: IconFeed },
@@ -39,15 +55,9 @@ const NAV = [
 
 function Shell() {
   const route = useHashRoute();
-  const { notice, dismissNotice, sync, state } = useDistill();
-  const banner = useRef<HTMLDivElement>(null);
+  const { notice, dismissNotice, sync, state, aiChecked } = useDistill();
   const who = useMe();
   const me = who?.signedIn ? who.name : null;
-
-  useEffect(() => {
-    const stop = watchAiStatus({ mount: banner.current, text: "AI is offline right now. New stories show as headlines until it's back." });
-    return stop;
-  }, []);
 
   let screen;
   const onWatchlist = route === "/watchlist" || route === "/watchlist/add" || route === "/prices"; // the v0.4.0 Prices link opens it
@@ -73,7 +83,15 @@ function Shell() {
   return (
     <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
-      <div ref={banner} />
+      {/* AC-3.5, AC-17.9: the AI banner follows the app's one live AI status check (no second timer). */}
+      {aiChecked === false && (
+        <div className="studio-ai-offline" role="status" aria-live="polite">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" />
+          </svg>
+          <span>{AI_BANNER}</span>
+        </div>
+      )}
       <header className="top">
         <a href="#/" className="wordmark" aria-label="Distill, your feed">
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">

@@ -191,6 +191,19 @@ As the Distill admin, I want a "Test connection" button for Studio AI and for th
 - **AC-16.5** Given a test has just run, then that button can run again only after 10 seconds (on every server instance); the button counts down, and a faster request is refused with the wait. *(added CR-0014)*
 - **AC-16.6** Given anyone but the Distill admin, then neither test can run (signed out 401, others 403); the Gemini key never appears in a test result, the logs or the browser. *(added CR-0014)*
 
+### US-17: A fast, smooth app that doesn't ask you to sign in again for no reason *(added CR-0015, #31)*
+As a Distill reader, I want the app to open, scroll and update smoothly like a social app, and not to ask me to sign in again for no reason, so that using it feels effortless.
+
+- **AC-17.1** Given a signed-in person, then their pages and API calls go straight through without any call to the Studio Accounts hub; the hub's sign-in switch is only asked about for people without a valid session, and the app's own files (`/assets/`) skip the sign-in check. *(added CR-0015)*
+- **AC-17.2** Given a valid session, then it is accepted even when the hub is slow or can't be reached, by the sign-in check and by the API (the hub's public key is held in the app; only an unknown key id is looked up on the hub, with a 4-second limit). Forged, expired and other-app tokens are still refused. *(added CR-0015)*
+- **AC-17.3** Given the session runs out while the app is open, then the next answer saying "sign in" takes the reader to the sign-in page once (never twice within a minute, and never for someone who wasn't signed in during the visit), and after signing in they come back to the same screen; changes not yet synced stay on the device and sync afterwards. *(added CR-0015)*
+- **AC-17.4** Given changes made in quick succession in the background (detailed summaries arriving), then they go to the account in one sync after a short pause (0.8 s), and what is waiting is sent when the page is hidden; given a change made while a sync is on its way, then that sync's answer never undoes it and the newer copy is sent straight after. *(added CR-0015)*
+- **AC-17.5** Given a refresh, then each story appears in the feed as soon as its summary is ready (the "N new" pill still holds them while the reader is scrolled down), and the account's merge rules apply once at the end. *(added CR-0015)*
+- **AC-17.6** Given anything else changes (the refresh counter, sync status, another card, a sync answer with the same content), then a card whose own story didn't change is not redrawn. *(added CR-0015)*
+- **AC-17.7** Given the reader comes back to the Feed, Saved or the Watchlist, then it opens at the place they left; every other screen opens at the top. A card slides in only the first time it is drawn in a visit. *(added CR-0015)*
+- **AC-17.8** Given a long feed on a phone, then scrolling stays light: cards and notes have solid backgrounds (no blur behind each one), the page background is drawn once on a fixed layer instead of being repainted on scroll, and on touch screens the header and bottom bar are near-solid instead of frosted. *(added CR-0015)*
+- **AC-17.9** Given the app is open, then the AI status is checked once on opening and once a minute by one timer (not two), and the "AI is offline" banner still follows that check. *(added CR-0015)*
+
 ## Screens and flows
 | Screen | Shows | Empty state | Error state |
 |---|---|---|---|

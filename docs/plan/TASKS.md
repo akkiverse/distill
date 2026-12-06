@@ -222,3 +222,17 @@ Pushed to `cr/0010-news-sources` after each task.
 | 4 | Tests (20 pytest, 6 Vitest), full suites, build, lint; visual check at 375 and 1280 px, light and dark | all | Yes |
 | 5 | Records (spec, CR, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
 - [ ] Tag pending: add tag v0.11.0 on 97a5c69 and a GitHub Release from a local session.
+
+## CR-0015: A smoother, faster app, and no sign-in asked for no reason (B14)
+
+| # | Task | Serves | Done |
+|---|---|---|---|
+| 1 | Analysis (code, production logs, hub sign-in code); issue #31 (US-17), milestone v0.11.1; branch `cr/0015-smooth-and-signin` from `main` | all | Yes |
+| 2 | Sign-in check: built-in hub key, session first, `/assets/` public, key list only for unknown keys (middleware and API) | AC-17.1, AC-17.2 | Yes |
+| 3 | Quiet re-sign-in when the session runs out, back to the same screen | AC-17.3 | Yes |
+| 4 | One coalesced sync at a time; stories shown as they are summarised; unchanged objects kept; card context and memoised cards | AC-17.4 to AC-17.6 | Yes |
+| 5 | Scroll place for list screens, first-draw-only animation, one AI status timer | AC-17.7, AC-17.9 | Yes |
+| 6 | Styles: solid cards and notes, fixed aurora layer, touch-screen bars | AC-17.8 | Yes |
+| 7 | Tests (6 pytest, 18 Vitest), full suites, build, lint; visual check at 375 and 1280 px, light and dark | all | Yes |
+| 8 | Records (spec, CR, ADR-0011, architecture, test report, changelog, README, studio.json), pull request, preview | all | Yes |
+
