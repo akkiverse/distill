@@ -63,6 +63,9 @@ def reset() -> None:
     _studio_ok_at = 0.0
     _studio_skip_until = 0.0
     ai_control.forget_cache()
+    from . import ai_test  # the test buttons' 10-second limit (US-16)
+
+    ai_test.reset()
 
 
 def _semaphore() -> asyncio.Semaphore:
