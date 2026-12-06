@@ -4,7 +4,7 @@
 - **Requested by:** Founder (board notes, change I12)
 - **Date:** 2026-12-06
 - **Release:** (set at release)
-- **Pull request:** (set when opened)
+- **Pull request:** [#28](https://github.com/akkiverse/distill/pull/28)
 - **Issue:** #27 (US-15)
 - **Kind:** Improvement (minor version)
 
