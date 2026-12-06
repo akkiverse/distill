@@ -13,8 +13,8 @@ Distill is a purposeful alternative to scrolling social media for news. You pick
 
 | | |
 |---|---|
-| Stage | Live: v0.11.0, released 6 Dec 2026 ([live app](https://distill-akkiverse.vercel.app)) |
-| Acceptance tests | 445 of 445 passing on `main` (v0.11.0); 469 of 469 on the CR-0015 branch ([report](docs/quality/TEST-REPORT.md)) |
+| Stage | Live: v0.11.1, released 6 Dec 2026 ([live app](https://distill-akkiverse.vercel.app)) |
+| Acceptance tests | 469 of 469 passing on `main` (v0.11.1) ([report](docs/quality/TEST-REPORT.md)) |
 | Latest change | [CR-0015](docs/changes/CR-0015-smooth-app-and-signin.md): A smoother, faster app, and no sign-in asked for no reason (B14, in review) |
 
 ## Stack

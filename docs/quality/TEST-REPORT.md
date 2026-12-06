@@ -251,6 +251,7 @@ Built UI served locally (`vite preview`) with the API answered by Playwright (sa
 - One entrance moment kept (cards slide in on first draw); `prefers-reduced-motion` still turns it off.
 
 ## Releases
+- v0.11.1 (2026-12-06): CR-0015 A smoother, faster app, and no sign-in asked for no reason (B14), 469 of 469 tests passing, released through [PR #32](https://github.com/akkiverse/distill/pull/32).
 - v0.11.0 (2026-12-06): CR-0014 Test connection buttons on the AI settings screen (I13), 445 of 445 tests passing, released through [PR #30](https://github.com/akkiverse/distill/pull/30).
 - v0.10.0 (2026-12-06): CR-0013 Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12), 419 of 419 tests passing, released through [PR #28](https://github.com/akkiverse/distill/pull/28).
 - v0.9.0 (2026-11-27): CR-0012 prices in rupees first, dollars in brackets, with a trend graph (E11), 355 of 355 tests passing, released through [PR #26](https://github.com/akkiverse/distill/pull/26).

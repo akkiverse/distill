@@ -1,9 +1,9 @@
 # CR-0015: A smoother, faster app, and no sign-in asked for no reason
 
-- **Status:** In review
+- **Status:** Released
 - **Requested by:** Founder (board notes, B14: "Getting Lag in the Application and repeated login required")
 - **Date:** 2026-12-06
-- **Release:** v0.11.1 (once released)
+- **Release:** v0.11.1 (released 2026-12-06)
 - **Pull request:** [#32](https://github.com/akkiverse/distill/pull/32)
 - **User story:** US-17, issue #31, milestone v0.11.1
 
