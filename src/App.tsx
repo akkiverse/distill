@@ -8,6 +8,7 @@ import { AdminAI } from "./screens/AdminAI";
 import { AdminSources } from "./screens/AdminSources";
 import { Feed } from "./screens/Feed";
 import { Item } from "./screens/Item";
+import { Portfolio } from "./screens/Portfolio";
 import { Post } from "./screens/Post";
 import { Saved } from "./screens/Saved";
 import { Settings } from "./screens/Settings";
@@ -70,15 +71,17 @@ function Shell() {
   else if (route === "/settings") screen = <Settings />; // US-12 (CR-0010)
   else if (route === "/admin/sources") screen = <AdminSources />;
   else if (route === "/admin/ai") screen = <AdminAI />; // US-15 (CR-0013)
+  else if (route === "/portfolio") screen = <Portfolio />; // US-18 (CR-0016): the admin only
   else screen = <Feed />;
   const active = route.startsWith("/post/") ? "/" : onWatchlist || onItem ? "/watchlist" : route === "/settings" || route.startsWith("/admin/") ? "/topics" : route;
+  const admin = who?.signedIn === true && who.role === "admin"; // AC-18.1: only the admin sees the Portfolio link
   const isFeed = active === "/";
 
   // AC-10.1, AC-10.11: the strip on every screen, on the Feed only, or off; prices are read only while some are on screen (AC-9.9).
   const setting = stripSetting(state.watchlist);
   const stripOn = pinnedKeys(state.watchlist).length > 0 && (setting === "every" || (setting === "feed" && isFeed));
   const reading = stripOn || onWatchlist || onItem;
-  const wide = onWatchlist || route === "/admin/sources";
+  const wide = onWatchlist || route === "/admin/sources" || route === "/portfolio";
 
   return (
     <div className="shell">
@@ -104,6 +107,7 @@ function Shell() {
           {NAV.map(({ href, route: r, label }) => (
             <a key={r} href={href} aria-current={active === r ? "page" : undefined}>{label}</a>
           ))}
+          {admin && <a href="#/portfolio" aria-current={route === "/portfolio" ? "page" : undefined}>Portfolio</a>}
         </nav>
         <div className="who">
           <ThemeSwitch />

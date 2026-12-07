@@ -273,4 +273,71 @@ export interface AdminAi {
   today: { day: string; requests: number; daily_limit: number; input_tokens: number; output_tokens: number; thinking_tokens: number; stories: number };
   studio: { configured: boolean; online: boolean; skipped_until: string | null };
   saved_in_database: boolean;
+  // US-18 (added CR-0016): the portfolio check-up's switch and model
+  portfolio_on?: boolean;
+  portfolio_model?: string;
+  portfolio_ready?: boolean;
+  portfolio_not_ready_reason?: string;
+}
+
+// ---------- US-18 (added CR-0016): My Portfolio (the admin only; never kept on the device) ----------
+export type ManualKind = "epf" | "nps" | "fd" | "ppf" | "gold" | "cash";
+export interface PortfolioLine {
+  id: string;
+  name: string;
+  kind: string;
+  asset: string;
+  source: string;
+  units: number | null;
+  cost: number | null;
+  value: number;
+  value_date: string | null;
+  value_from: "market" | "nav" | "statement" | "manual";
+  old: boolean;
+  gain: number | null;
+  category: string;
+  plan: string;
+  manual: boolean;
+}
+export interface PortfolioShare { name: string; value: number; pct: number }
+export interface ManualEntry {
+  id: string;
+  kind: ManualKind;
+  label: string;
+  value: number;
+  as_of: string;
+  invested: number | null;
+  my_monthly: number | null;
+  employer_monthly: number | null;
+}
+export interface Goals { age: number | null; years_to_goal: number | null; risk: "low" | "medium" | "high" | null; monthly_expenses: number | null }
+export interface CheckPoint { text: string; number: string; about: string }
+export interface CheckUp { at: string; model: string; right: CheckPoint[]; attention: CheckPoint[]; suggestions: CheckPoint[]; dropped: number; statement_date: string | null }
+export interface PortfolioView {
+  has_data: boolean;
+  statement_date: string | null;
+  statement_kind: string;
+  uploaded_at: string | null;
+  changes: { change: "added" | "removed" | "units_changed"; name: string; units_before: number | null; units_after: number | null }[];
+  totals: { value: number; invested: number; invested_value: number; gain: number | null; gain_pct: number | null; with_cost: number; lines: number };
+  by_asset: PortfolioShare[];
+  by_source: PortfolioShare[];
+  groups: { id: string; name: string; value: number; lines: PortfolioLine[] }[];
+  manual: ManualEntry[];
+  facts: {
+    top: PortfolioShare[];
+    top_pct: number;
+    big_stocks: PortfolioShare[];
+    largest_stock_pct: number | null;
+    plans: { direct_count: number; direct_value: number; regular_count: number; regular_value: number; regular_pct_of_funds: number | null };
+    categories: { category: string; count: number; value: number }[];
+    emergency: { months: number | null; money: number; monthly_expenses: number | null; note: string };
+    counts: Record<string, number>;
+  };
+  goals: Goals;
+  checkup: CheckUp | null;
+  checkup_stale: boolean;
+  checkup_state: { ready: boolean; reason: string; message: string; label: string };
+  notes: string[];
+  saved_in_database: boolean;
 }

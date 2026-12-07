@@ -1,6 +1,6 @@
 import type {
-  AdminAi, AdminSources, AiTestResult, AiStatus, Article, Card, CurateBatchResult, DetailAnswer, HistoryRange, HistoryResult, Instrument, MarketSharing, PersonSource, PricesResult, Section,
-  UserState,
+  AdminAi, AdminSources, AiTestResult, AiStatus, Article, Card, CurateBatchResult, DetailAnswer, Goals, HistoryRange, HistoryResult, Instrument, ManualEntry, MarketSharing,
+  PersonSource, PortfolioView, PricesResult, Section, UserState,
 } from "./types";
 import { sessionEnded } from "./session";
 
@@ -72,7 +72,23 @@ export const api = {
     call<MarketSharing>("/api/admin/market-sharing", { method: "PUT", body: JSON.stringify({ share_kite }) }),
   // US-15 (CR-0013): the AI settings screen (admin only)
   adminAi: () => call<AdminAi>("/api/admin/ai"),
-  setAdminAi: (body: { backup_on: boolean; model: string; daily_limit: number }) =>
+  setAdminAi: (body: { backup_on: boolean; model: string; daily_limit: number; portfolio_on?: boolean; portfolio_model?: string }) =>
     call<AdminAi>("/api/admin/ai", { method: "PUT", body: JSON.stringify(body) }),
   testAi: (target: "studio" | "gemini") => call<AiTestResult>(`/api/admin/ai/test/${target}`, { method: "POST" }),
+  // US-18 (CR-0016): My Portfolio, the admin only. Nothing here is kept on the device.
+  portfolio: () => call<PortfolioView>("/api/admin/portfolio", { cache: "no-store" }),
+  /** AC-18.2: the password (URL-encoded) on the first line, then the PDF, sent in one body; read in memory on the server. */
+  uploadStatement: (file: Blob, password: string) =>
+    call<PortfolioView>("/api/admin/portfolio/statement", {
+      method: "POST",
+      headers: { "content-type": "application/octet-stream" },
+      body: new Blob([encodeURIComponent(password) + "\n", file]),
+    }),
+  addManual: (body: Omit<ManualEntry, "id">) => post<PortfolioView>("/api/admin/portfolio/manual", body),
+  editManual: (id: string, body: Omit<ManualEntry, "id">) =>
+    call<PortfolioView>(`/api/admin/portfolio/manual/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(body) }),
+  deleteManual: (id: string) => call<PortfolioView>(`/api/admin/portfolio/manual/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  setGoals: (goals: Goals) => call<PortfolioView>("/api/admin/portfolio/goals", { method: "PUT", body: JSON.stringify(goals) }),
+  checkPortfolio: () => post<PortfolioView>("/api/admin/portfolio/checkup", {}),
+  deletePortfolio: () => call<{ deleted: boolean }>("/api/admin/portfolio?confirm=yes", { method: "DELETE" }),
 };

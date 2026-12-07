@@ -96,7 +96,8 @@ function TestConnection({ target, name, hint, onTested }: { target: "studio" | "
 export function AdminAI() {
   const me = useMe();
   const [data, setData] = useState<AdminAi | null>(null);
-  const [draft, setDraft] = useState<{ model: string; limit: string } | null>(null);
+  const [draft, setDraft] = useState<{ model: string; limit: string; pmodel: string } | null>(null);
+  const [pError, setPError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -105,7 +106,7 @@ export function AdminAI() {
 
   const show = (v: AdminAi) => {
     setData(v);
-    setDraft({ model: v.model, limit: String(v.daily_limit) });
+    setDraft({ model: v.model, limit: String(v.daily_limit), pmodel: v.portfolio_model ?? v.model });
   };
 
   const load = useCallback(async () => {
@@ -132,7 +133,7 @@ export function AdminAI() {
     }
   }, []);
 
-  const save = async (body: { backup_on: boolean; model: string; daily_limit: number }, done: string) => {
+  const save = async (body: { backup_on: boolean; model: string; daily_limit: number; portfolio_on?: boolean; portfolio_model?: string }, done: string) => {
     setBusy(true);
     setFormError(null);
     setNotice(null);
@@ -161,6 +162,21 @@ export function AdminAI() {
       return;
     }
     void save({ backup_on: data.backup_on, model: draft.model.trim(), daily_limit: limit }, "Saved. Every server uses it within half a minute.");
+  };
+
+  /** AC-18.16 (added CR-0016): the portfolio check-up's own model and switch. */
+  const submitPortfolio = (e: FormEvent) => {
+    e.preventDefault();
+    if (!data || !draft) return;
+    if (!/^[a-z0-9][a-z0-9.-]{2,63}$/.test(draft.pmodel.trim())) {
+      setPError("Use the model's code from Google's docs, like gemini-3.5-flash-lite (letters, digits, dots and dashes).");
+      return;
+    }
+    setPError(null);
+    void save(
+      { backup_on: data.backup_on, model: data.model, daily_limit: data.daily_limit, portfolio_on: data.portfolio_on ?? true, portfolio_model: draft.pmodel.trim() },
+      "Saved. The next portfolio check-up uses it.",
+    );
   };
 
   if (me === null) return <p className="muted" role="status">Loading…</p>;
@@ -242,6 +258,27 @@ export function AdminAI() {
             <button type="submit" className="btn primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
           </form>
           {notice && <p className="note" role="status">{notice}</p>}
+
+          <form className="ai-panel ai-form" onSubmit={submitPortfolio} aria-label="Portfolio check-up" noValidate data-testid="portfolio-box">
+            <h2 className="settings-h">Portfolio check-up (Google Gemini)</h2>
+            <p className="small muted">My Portfolio's "Check my portfolio" button asks Gemini only (never Studio AI). It shares the key, the daily limit and the pause above.</p>
+            <label className="switch-row">
+              <span className="switch-name">Use Gemini for the portfolio check-up</span>
+              <input
+                type="checkbox" role="switch" className="switch" checked={data.portfolio_on ?? true} disabled={busy}
+                onChange={() => void save({ backup_on: data.backup_on, model: data.model, daily_limit: data.daily_limit, portfolio_on: !(data.portfolio_on ?? true), portfolio_model: data.portfolio_model ?? data.model },
+                  data.portfolio_on ?? true ? "Portfolio check-up switched off." : "Portfolio check-up switched on.")}
+              />
+            </label>
+            <div className="field">
+              <label htmlFor="ai-pmodel">Portfolio model</label>
+              <input id="ai-pmodel" type="text" value={draft.pmodel} maxLength={64} spellCheck={false} autoCapitalize="none"
+                onChange={(e) => setDraft({ ...draft, pmodel: e.target.value })} />
+              <p className="small muted">The model's code from Google's docs. Default: gemini-3.5-flash-lite. A check-up is one request.</p>
+            </div>
+            {pError && <p className="note error" role="alert">{pError}</p>}
+            <button type="submit" className="btn primary" disabled={busy}>{busy ? "Saving…" : "Save portfolio model"}</button>
+          </form>
 
           <div className="ai-panel">
             <h2 className="settings-h">Today (Indian time)</h2>

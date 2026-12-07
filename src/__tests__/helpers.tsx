@@ -31,7 +31,7 @@ export function fakeServer(routes: Record<string, Handler>) {
     const url = typeof input === "string" ? input : input.toString();
     const path = url.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
     const method = (init?.method ?? "GET").toUpperCase();
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : init?.body; // a Blob (statement upload) stays as it is
     calls.push({ method, path, body });
     const h = routes[`${method} ${path}`];
     const res = h ? h(body, url) : undefined;
