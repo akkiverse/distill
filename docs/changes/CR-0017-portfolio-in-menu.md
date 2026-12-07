@@ -4,7 +4,7 @@
 - **Requested by:** Founder (board notes, B16)
 - **Date:** 2026-12-07
 - **Release:** (on release, a patch: v0.12.1)
-- **Pull request:** see [docs/changes/README.md](README.md)
+- **Pull request:** https://github.com/akkiverse/distill/pull/36
 - **Issue:** #35
 
 ## Why
