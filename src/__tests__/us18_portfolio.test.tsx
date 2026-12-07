@@ -77,7 +77,10 @@ describe("US-18: My Portfolio (CR-0016)", () => {
     seed({ topics });
     renderApp("#/settings");
     expect(await screen.findByRole("link", { name: "My Portfolio (admin)" })).toHaveAttribute("href", "#/portfolio");
-    expect(await screen.findByRole("link", { name: "Portfolio" })).toHaveAttribute("href", "#/portfolio");
+    // AC-18.20 (CR-0017): Portfolio is in both menu bars now (top on wide screens, bottom on phones).
+    const menu = await screen.findAllByRole("link", { name: "Portfolio" });
+    expect(menu).toHaveLength(2);
+    for (const a of menu) expect(a).toHaveAttribute("href", "#/portfolio");
   });
 
   it("AC-18.8, AC-18.9: total, invested vs today with gain, and both mixes", async () => {
