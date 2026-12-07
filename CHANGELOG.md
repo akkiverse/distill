@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- B16: My Portfolio is now in the menu bar on phones too. The bottom bar has a fifth button, Portfolio, after Topics (only for the Distill admin; everyone else sees the usual four), and the top bar on wide screens keeps its Portfolio link. See [CR-0017](docs/changes/CR-0017-portfolio-in-menu.md).
+
 ## [0.12.0] - 2026-12-07
 
 ### Added

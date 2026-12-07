@@ -207,7 +207,7 @@ As a Distill reader, I want the app to open, scroll and update smoothly like a s
 ### US-18: My Portfolio page with an AI check-up (founder only) *(added CR-0016, #33)*
 As the Distill admin, I want one private page that shows all my investments (shares, mutual funds, NPS, EPF and other savings) with facts worked out by the app and an AI check-up in plain words, so I can see what looks right, what needs attention and what to consider.
 
-- **AC-18.1** Given anyone but the Distill admin, then the page, its links (top bar and Settings) and its data are not shown, and every portfolio API route refuses (signed out 401, others 403). The data is kept under the admin's own user id. *(added CR-0016)*
+- **AC-18.1** Given anyone but the Distill admin, then the page, its links (menu bars and Settings) and its data are not shown, and every portfolio API route refuses (signed out 401, others 403). The data is kept under the admin's own user id. *(added CR-0016, changed CR-0017)*
 - **AC-18.2** Given the admin uploads a Consolidated Account Statement PDF (NSDL or CDSL; CAMS and KFintech are read too) with its password, then it is read on the server in memory; the PDF and the password are never kept or logged; a file over 4 MB is refused. *(added CR-0016)*
 - **AC-18.3** Given a statement is read, then only each holding's name, ISIN, units, cost (if given), value, asset type, source (Zerodha, Groww, fund houses, NPS or the broker's name) and the statement date are kept; PAN, the investor's name, address, email, mobile, folio, DP, client and PRAN numbers are dropped. *(added CR-0016)*
 - **AC-18.4** Given a wrong password, a file that isn't a PDF, a scanned PDF or a layout Distill can't read, then the page says why in plain words and nothing changes. *(added CR-0016)*
@@ -226,6 +226,7 @@ As the Distill admin, I want one private page that shows all my investments (sha
 - **AC-18.17** Given Gemini isn't set up, is switched off, paused or over the daily limit, then the page still shows everything else and says why there's no check-up. *(added CR-0016)*
 - **AC-18.18** Given portfolio data, then it lives only in Distill's account database (table `distill_portfolio`, the admin's row), never in the device copy, the synced account copy, logs or the repository; previews without the database keep it in server memory and say so. *(added CR-0016)*
 - **AC-18.19** Given this change, then Feed, Saved, Watchlist, prices and AI settings work as before; AI settings saved before load unchanged with the portfolio defaults, and the feed's backup AI keeps its own switch and model. *(added CR-0016)*
+- **AC-18.20** Given the Distill admin on any screen size, then My Portfolio sits in the main menu bar next to Feed, Watchlist, Saved and Topics (the top bar on wide screens, the bottom bar on phones, with its own icon), marked as the current page while it is open; nobody else sees it there. *(added CR-0017, #35)*
 
 ## Screens and flows
 | Screen | Shows | Empty state | Error state |

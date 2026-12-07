@@ -254,3 +254,13 @@ Pushed to `cr/0010-news-sources` after each task.
 | 9 | Records (spec, CR, ADR-0012, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
 
 - [ ] Tag pending: add tag v0.12.0 on 2a7d0b4 and a GitHub Release (close milestone v0.12.0) from a local session.
+
+## CR-0017: My Portfolio in the menu bar on phones too (B16)
+
+| # | Task | Serves | Done |
+|---|---|---|---|
+| 1 | Issue #35 (bug, `area: portfolio`), milestone v0.12.1; branch `cr/0017-portfolio-in-menu` from `main` | all | Yes |
+| 2 | One menu list for both bars; Portfolio for the admin with its own icon | AC-18.1, AC-18.20 | Yes |
+| 3 | Tests (4 new Vitest, 1 changed), full suites, build, lint | all | Yes |
+| 4 | Visual check at 360, 375 and 1280 px, light and dark | AC-18.20 | Yes |
+| 5 | Records (spec, CR, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
