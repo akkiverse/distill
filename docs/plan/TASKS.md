@@ -264,3 +264,5 @@ Pushed to `cr/0010-news-sources` after each task.
 | 3 | Tests (4 new Vitest, 1 changed), full suites, build, lint | all | Yes |
 | 4 | Visual check at 360, 375 and 1280 px, light and dark | AC-18.20 | Yes |
 | 5 | Records (spec, CR, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
+
+- [ ] Tag pending: add tag v0.12.1 on d8957cc and a GitHub Release (close milestone v0.12.1) from a local session.
