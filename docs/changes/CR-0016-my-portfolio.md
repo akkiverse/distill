@@ -4,7 +4,7 @@
 - **Requested by:** Founder (board, E15: "My Portfolio Page")
 - **Date:** 2026-12-07
 - **Release:** v0.12.0 (planned; a new feature, so a minor version)
-- **Pull request:** see `docs/changes/README.md` once opened
+- **Pull request:** [#34](https://github.com/akkiverse/distill/pull/34)
 - **User story:** US-18, issue #33, milestone v0.12.0
 
 ## Why
