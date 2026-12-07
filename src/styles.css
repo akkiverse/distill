@@ -762,3 +762,44 @@ p.rate-line { margin-top: 4px; }
   background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line);
 }
 .studio-ai-offline svg { flex: none; margin-top: 2px; }
+
+/* ---------- My Portfolio (US-18, CR-0016) ---------- */
+.portfolio .ai-panel { padding-bottom: 14px; }
+.pf-summary { padding-top: 12px; }
+.pf-total-label { margin: 8px 0 0; }
+.pf-total { font: 700 clamp(1.9rem, 6vw, 2.6rem)/1.1 var(--display); letter-spacing: -0.03em; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+.pf-gain { margin: 0 0 6px; }
+.pf-gain .up { color: var(--up); }
+.pf-gain .down { color: var(--down); }
+.pf-h3 { font: 600 .98rem/1.3 var(--display); margin: 14px 0 6px; }
+.pf-mix { margin-bottom: 6px; }
+.pf-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--line); gap: 2px; }
+.pf-bar span { display: block; min-width: 3px; }
+.pf-legend { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px 16px; }
+.pf-legend li { display: flex; align-items: baseline; gap: 8px; font-size: .92rem; }
+.pf-legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; transform: translateY(1px); }
+.pf-legend b { font-variant-numeric: tabular-nums; }
+.pf-lines { list-style: none; padding: 0; margin: 6px 0 0; }
+.pf-lines > li { padding: 10px 0; border-top: 1px solid var(--line); }
+.pf-lines > li:first-child { border-top: 0; }
+.pf-line-main { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.pf-line-main b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-name { overflow-wrap: anywhere; }
+.pf-line-sub { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 2px; align-items: center; }
+.pf-old { color: var(--amber); font-weight: 600; }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 16px; }
+.pf-grid .field { margin: 10px 0; }
+.pf-form input[type="text"], .pf-form input[type="number"], .pf-form input[type="date"], .pf-form input[type="password"], .pf-form select {
+  width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit;
+}
+.pf-form input[type="file"] { width: 100%; min-height: 44px; font: inherit; color: var(--ink); }
+.pf-form input:focus-visible, .pf-form select:focus-visible { border-color: var(--teal); outline: none; box-shadow: 0 0 0 4px var(--glow); }
+.pf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-form .pf-actions, .portfolio .confirm .pf-actions { margin-top: 8px; }
+.pf-label { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); font-weight: 600; margin: 6px 0 10px; }
+.pf-points ul, .pf-changes ul, .pf-top ol { margin: 4px 0 0; padding-left: 20px; }
+.pf-points li, .pf-changes li, .pf-top li { margin: 4px 0; }
+.pf-top { margin-top: 10px; }
+.pf-top summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.pf-checkup { margin-top: 12px; }
+.pf-empty p { margin: 6px 0; }

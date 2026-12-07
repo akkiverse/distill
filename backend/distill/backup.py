@@ -146,13 +146,14 @@ class Backup:
     def possible(self) -> bool:
         return self.backend is not None
 
-    async def gemini_ready(self) -> tuple[bool, str]:
-        """Whether Gemini may answer now, and if not, why (for the status check and the admin screen)."""
+    async def gemini_ready(self, purpose: str = "feed") -> tuple[bool, str]:
+        """Whether Gemini may answer now, and if not, why (for the status check, the admin screen and, with purpose
+        "portfolio", the portfolio page: AC-18.17)."""
         if self.backend is None:
             return False, "no_key"
         try:
             s = await ai_control.settings(self.control)
-            if not s.backup_on:
+            if not (s.portfolio_on if purpose == "portfolio" else s.backup_on):
                 return False, "switched_off"
             pause = await ai_control.read(self.control, ai_control.PAUSE_KEY)
             until = ai_control.parse_iso((pause or {}).get("until"))
@@ -170,13 +171,21 @@ class Backup:
     def seconds_left(self) -> float:
         return FUNCTION_SECONDS - (time.monotonic() - self.started)
 
-    async def ask(self, *, system: str, user: str, schema: dict, max_tokens: int) -> gemini.GeminiAnswer:
-        """One Gemini answer within the limits, or `AIUnavailable` (readers get headline-only cards)."""
+    async def ask(
+        self, *, system: str, user: str, schema: dict, max_tokens: int, purpose: str = "feed", seconds: float | None = None
+    ) -> gemini.GeminiAnswer:
+        """One Gemini answer within the limits, or `AIUnavailable` (readers get headline-only cards).
+        `purpose` "portfolio" (AC-18.16, added CR-0016) uses the portfolio switch and model instead of the feed's backup
+        switch and model; the daily limit, pause, retry, 3-at-once limit and token counts are the same."""
         if self.backend is None:
             raise _offline("gemini: no key")
         try:
             s = await ai_control.settings(self.control)
-            if not s.backup_on:
+            if purpose == "portfolio":
+                if not s.portfolio_on:
+                    raise _offline("gemini: switched off")
+                s = s.model_copy(update={"model": s.portfolio_model})
+            elif not s.backup_on:
                 raise _offline("gemini: switched off")
             pause = await ai_control.read(self.control, ai_control.PAUSE_KEY)
             until = ai_control.parse_iso((pause or {}).get("until"))
@@ -200,8 +209,9 @@ class Backup:
             try:
                 async with _semaphore():
                     answer = await self.backend.generate(
-                        model=s.model, system=system, user=user, schema=schema, max_tokens=max_tokens, seconds=min(GEMINI_SECONDS, left - 4)
-                    )
+                        model=s.model, system=system, user=user, schema=schema, max_tokens=max_tokens,
+                        seconds=min(seconds or GEMINI_SECONDS, left - 4),
+                    )  # fmt: skip
             except gemini.GeminiError as exc:
                 if exc.kind == "spend_limit":
                     await self._pause(exc)

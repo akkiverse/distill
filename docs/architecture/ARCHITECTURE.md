@@ -249,3 +249,22 @@ sequenceDiagram
 | Cards | Card context (sections, AI flags, save) and memoised `CardView`; entrance animation on first draw only; stories shown as they are summarised | `src/state.tsx`, `src/components/CardView.tsx` |
 | Screens | Scroll place for Feed, Saved, Watchlist; one AI status timer drives the banner; solid surfaces and a fixed aurora layer | `src/App.tsx`, `src/styles.css` |
 
+## CR-0016: My Portfolio (founder only)
+
+```mermaid
+flowchart LR
+  B[Browser: My Portfolio screen] -- "password + PDF in one body" --> P[/api/admin/portfolio/statement/]
+  P --> R[cas.py StatementReader: pypdfium2 + casparser, in memory]
+  R -- "name, ISIN, units, cost, value, type, source, date" --> S[(Neon: distill_portfolio, admin's row)]
+  G[/api/admin/portfolio/] --> S
+  G --> M[(Shared market database: share prices)]
+  G --> N[navs.py: AMFI NAVAll.txt, cached 6 h]
+  G --> F[portfolio.py: totals, mix, facts]
+  C[/api/admin/portfolio/checkup/] --> F
+  C -- "numbers + goal settings only" --> Q[Backup.ask purpose=portfolio: Gemini, shared limits]
+```
+
+- Admin only (`require_portfolio_admin`), keyed by the admin's user id. Nothing portfolio-related is in `UserState` or the device copy.
+- Values: shares and ETFs by `<exchange>:<symbol>` from the market database; funds by ISIN from AMFI; otherwise the statement or entry date. Missing prices fall back to the statement with a note.
+- The check-up's input has no names or identifiers; the answer's points must cite a number from the input, and buy/sell points are dropped.
+- Integrations: casparser (live) / `FakeReader` (tests); AMFI (live) / `FakeNavs` (tests); Gemini (live) / `MockGemini` (tests). See [ADR-0012](../adr/0012-portfolio-statement-in-memory-and-numbers-only-ai.md).

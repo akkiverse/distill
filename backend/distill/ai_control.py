@@ -64,8 +64,11 @@ class AiSettings(BaseModel):
     model: str = DEFAULT_MODEL  # AC-15.10
     daily_limit: int = Field(default=DEFAULT_DAILY_LIMIT, ge=0, le=MAX_DAILY_LIMIT)  # AC-15.8
     updated_at: str | None = None
+    # AC-18.16 (added CR-0016): the portfolio check-up's own switch and model; settings saved before v0.12.0 get these.
+    portfolio_on: bool = True
+    portfolio_model: str = DEFAULT_MODEL
 
-    @field_validator("model")
+    @field_validator("model", "portfolio_model")
     @classmethod
     def _model(cls, v: str) -> str:
         v = v.strip()

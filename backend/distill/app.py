@@ -14,7 +14,24 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import ai_control, ai_test, backup, catalog, feeds, gemini, market, sharing, sources, store, studio_ai, studio_auth
+from . import (
+    ai_control,
+    ai_test,
+    backup,
+    cas,
+    catalog,
+    feeds,
+    gemini,
+    market,
+    navs,
+    portfolio,
+    portfolio_ai,
+    sharing,
+    sources,
+    store,
+    studio_ai,
+    studio_auth,
+)
 from . import detail as detail_mod
 from . import reader as reader_mod
 from .curator import Curator, card_from_raw, curate, headline_card
@@ -37,6 +54,7 @@ from .selection import select_for_ai
 
 VERSION = "0.1.0"
 logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("distill.app")
 
 app = FastAPI(title="Distill API", version=VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
 # Studio AI's own status moves to /api/ai/studio-status; Distill's /api/ai/status (below) also counts the backup (AC-15.4).
@@ -747,12 +765,20 @@ class AdminAi(BaseModel):
     today: AdminAiToday
     studio: AdminAiStudio
     saved_in_database: bool
+    # AC-18.16 (added CR-0016): the portfolio check-up's switch and model
+    portfolio_on: bool = True
+    portfolio_model: str = ai_control.DEFAULT_MODEL
+    portfolio_ready: bool = False
+    portfolio_not_ready_reason: str = ""
 
 
 class AdminAiChange(BaseModel):
     backup_on: bool
     model: str = Field(min_length=3, max_length=64)
     daily_limit: int = Field(ge=0, le=ai_control.MAX_DAILY_LIMIT)
+    # Optional, so a screen from v0.11 (without the Portfolio model box) keeps what is saved (AC-18.19)
+    portfolio_on: bool | None = None
+    portfolio_model: str | None = Field(default=None, min_length=3, max_length=64)
 
 
 def _ai_settings_offline(exc: Exception) -> HTTPException:
@@ -777,6 +803,7 @@ async def _admin_ai(b: backup.Backup, studio_status) -> AdminAi:
     except ai_control.ControlUnavailable as exc:
         raise _ai_settings_offline(exc) from exc
     ready, why = await b.gemini_ready()
+    p_ready, p_why = await b.gemini_ready("portfolio")
     until = ai_control.parse_iso(pause.get("until"))
     active_pause = until is not None and until > now()
     skip_until = ai_control.parse_iso(skip.get("until"))
@@ -813,6 +840,10 @@ async def _admin_ai(b: backup.Backup, studio_status) -> AdminAi:
             skipped_until=skip.get("until") if skip_until and skip_until > now() else None,
         ),
         saved_in_database=store.configured(),
+        portfolio_on=s.portfolio_on,
+        portfolio_model=s.portfolio_model,
+        portfolio_ready=p_ready,
+        portfolio_not_ready_reason=p_why,
     )
 
 
@@ -827,7 +858,18 @@ async def change_admin_ai(body: AdminAiChange, _: AdminDep, b: BackupDep, studio
     """AC-15.9, AC-15.10, AC-15.8: the backup switch, the model name and the daily limit; they apply at once on this server
     and within 30 seconds on the others, with no release."""
     try:
-        value = ai_control.AiSettings(backup_on=body.backup_on, model=body.model, daily_limit=body.daily_limit, updated_at=iso(now()))
+        current = await ai_control.settings(b.control)
+    except ai_control.ControlUnavailable as exc:
+        raise _ai_settings_offline(exc) from exc
+    try:
+        value = ai_control.AiSettings(
+            backup_on=body.backup_on,
+            model=body.model,
+            daily_limit=body.daily_limit,
+            updated_at=iso(now()),
+            portfolio_on=current.portfolio_on if body.portfolio_on is None else body.portfolio_on,
+            portfolio_model=current.portfolio_model if body.portfolio_model is None else body.portfolio_model,
+        )
     except ValueError as exc:
         msg = "Use the model's code from Google's docs, like gemini-3.5-flash-lite (letters, digits, dots and dashes)."
         raise HTTPException(422, detail={"code": "bad_model", "message": msg}) from exc
@@ -856,3 +898,292 @@ async def test_ai_connection(target: ai_test.Target, _: AdminDep, b: BackupDep, 
         )
     result = await (ai_test.check_studio(at, ping) if target == "studio" else ai_test.check_gemini(b, at))
     return JSONResponse(result.model_dump(mode="json"), headers={"Cache-Control": "no-store"})
+
+
+# ---------- My Portfolio (US-18, added CR-0016): the founder only ----------
+def get_portfolio_store() -> portfolio.PortfolioStore:
+    return portfolio.live_store()
+
+
+def get_statement_reader() -> cas.StatementReader:
+    return cas.live_reader()
+
+
+def get_navs() -> navs.NavSource:
+    return navs.live_navs()
+
+
+def require_portfolio_admin(role: RoleDep, user_id: Annotated[str | None, Depends(get_user_id)]) -> str:
+    """AC-18.1: the page, its links and its data are for the Distill admin only; the row is the admin's own."""
+    if role is None or not user_id:
+        raise HTTPException(401, detail={"code": "signin_required", "message": "Sign in as the Distill admin to see My Portfolio."})
+    if role != "admin":
+        raise HTTPException(403, detail={"code": "admin_only", "message": "My Portfolio is only for the Distill admin."})
+    return user_id
+
+
+OwnerDep = Annotated[str, Depends(require_portfolio_admin)]
+PortfolioDep = Annotated[portfolio.PortfolioStore, Depends(get_portfolio_store)]
+
+
+class PortfolioGroup(BaseModel):
+    id: str
+    name: str
+    value: float
+    lines: list[portfolio.Line]
+
+
+class CheckupState(BaseModel):
+    ready: bool
+    reason: str = ""
+    message: str = ""
+    label: str = portfolio_ai.LABEL
+
+
+class PortfolioView(BaseModel):
+    has_data: bool
+    statement_date: str | None
+    statement_kind: str
+    uploaded_at: str | None
+    changes: list[portfolio.Change]
+    totals: portfolio.Totals
+    by_asset: list[portfolio.Share]
+    by_source: list[portfolio.Share]
+    groups: list[PortfolioGroup]
+    manual: list[portfolio.ManualEntry]
+    facts: portfolio.Facts
+    goals: portfolio.Goals
+    checkup: portfolio.CheckUp | None
+    checkup_stale: bool
+    checkup_state: CheckupState
+    notes: list[str]
+    saved_in_database: bool
+
+
+def _portfolio_offline(exc: Exception) -> HTTPException:
+    return HTTPException(
+        503, detail={"code": "portfolio_offline", "message": "Your portfolio can't be reached right now. Nothing was changed; try again."}
+    )
+
+
+async def _load_portfolio(data: portfolio.PortfolioStore, owner: str) -> portfolio.Portfolio:
+    try:
+        return await data.load(owner) or portfolio.Portfolio()
+    except portfolio.PortfolioUnavailable as exc:
+        raise _portfolio_offline(exc) from exc
+
+
+async def _save_portfolio(data: portfolio.PortfolioStore, owner: str, p: portfolio.Portfolio) -> None:
+    try:
+        await data.save(owner, p)
+    except portfolio.PortfolioUnavailable as exc:
+        raise _portfolio_offline(exc) from exc
+
+
+async def _today_prices(p: portfolio.Portfolio, mk: market.MarketData | None, nav_src: navs.NavSource, at: datetime):
+    """AC-18.10: market prices for shares and ETFs, AMFI NAVs for funds; when either can't be read, the statement values."""
+    notes: list[str] = []
+    prices: dict[str, portfolio.Price] = {}
+    keys = sorted({k for h in p.holdings if h.kind in ("share", "etf") and (k := portfolio.market_key(h))})
+    if keys:
+        if mk is None:
+            notes.append("Share prices aren't set up here, so shares show their statement value and date.")
+        else:
+            try:
+                rows, _beat = await mk.prices(keys)
+                for k, row in rows.items():
+                    if row.price and row.price > 0 and (row.currency or "INR").upper() == "INR" and row.as_of:
+                        prices[k] = portfolio.Price(value=float(row.price), day=portfolio.today_ist(row.as_of).isoformat())
+            except market.MarketUnavailable:
+                notes.append("Share prices can't be reached right now, so shares show their statement value and date.")
+    nav_map: dict[str, portfolio.Price] = {}
+    isins = sorted({h.isin for h in p.holdings if h.kind == "fund" and h.isin})
+    if isins:
+        try:
+            nav_map = await nav_src.navs(isins)
+        except navs.NavsUnavailable:
+            notes.append("Today's fund prices (AMFI) can't be read right now, so funds show their statement value and date.")
+    return prices, nav_map, notes
+
+
+def _groups(lines: list[portfolio.Line]) -> list[PortfolioGroup]:
+    out = []
+    for gid, name, kinds in portfolio.KIND_GROUPS:
+        items = sorted((x for x in lines if x.kind in kinds), key=lambda x: -x.value)
+        if items:
+            out.append(PortfolioGroup(id=gid, name=name, value=round(sum(x.value for x in items), 2), lines=items))
+    return out
+
+
+async def _view(p: portfolio.Portfolio, b: backup.Backup, mk, nav_src, extra_notes: Sequence[str] = ()):
+    at = now()
+    prices, nav_map, notes = await _today_prices(p, mk, nav_src, at)
+    lines = portfolio.value_lines(p, prices, nav_map, at)
+    t = portfolio.totals(lines)
+    by_asset = portfolio.mix(lines, "asset")
+    by_source = portfolio.mix(lines, "source")
+    f = portfolio.facts(lines, p.goals)
+    ready, why = await b.gemini_ready("portfolio")
+    has = bool(lines)
+    if not has:
+        ready, why = False, "no_data"
+    state = CheckupState(ready=ready, reason=why, message="" if ready else portfolio_ai.REASONS.get(why, "The AI check-up can't run now."))
+    return PortfolioView(
+        has_data=has, statement_date=p.statement_date, statement_kind=p.statement_kind, uploaded_at=p.uploaded_at, changes=p.changes,
+        totals=t, by_asset=by_asset, by_source=by_source, groups=_groups(lines), manual=p.manual, facts=f, goals=p.goals,
+        checkup=p.checkup, checkup_stale=p.checkup_stale, checkup_state=state, notes=[*extra_notes, *notes],
+        saved_in_database=bool(portfolio.database_url()),
+    )  # fmt: skip
+
+
+def _no_store(view: PortfolioView, status: int = 200) -> JSONResponse:
+    return JSONResponse(view.model_dump(mode="json"), status_code=status, headers={"Cache-Control": "no-store"})
+
+
+MarketOptDep = Annotated[market.MarketData | None, Depends(get_market)]
+NavsDep = Annotated[navs.NavSource, Depends(get_navs)]
+
+
+@app.get("/api/admin/portfolio", response_model=PortfolioView)
+async def read_portfolio(owner: OwnerDep, data: PortfolioDep, b: BackupDep, mk: MarketOptDep, nav_src: NavsDep):
+    """AC-18.8 to AC-18.11: the page, valued today."""
+    return _no_store(await _view(await _load_portfolio(data, owner), b, mk, nav_src))
+
+
+@app.post("/api/admin/portfolio/statement", response_model=PortfolioView)
+async def upload_statement(
+    request: Request, owner: OwnerDep, data: PortfolioDep, b: BackupDep, mk: MarketOptDep, nav_src: NavsDep,
+    reader: Annotated[cas.StatementReader, Depends(get_statement_reader)],
+):  # fmt: skip
+    """AC-18.2 to AC-18.5: the body is the password (URL-encoded) on the first line, then the PDF's bytes. Both are read in
+    memory only and never kept or logged; at most 4 MB."""
+    from urllib.parse import unquote
+
+    body = bytearray()
+    async for chunk in request.stream():
+        body.extend(chunk)
+        if len(body) > cas.MAX_BYTES + 4096:
+            raise HTTPException(413, detail={"code": "too_big", "message": cas.MESSAGES["too_big"]})
+    head, sep, pdf = bytes(body).partition(b"\n")
+    del body
+    if not sep or len(head) > 4096:
+        raise HTTPException(422, detail={"code": "not_pdf", "message": cas.MESSAGES["not_pdf"]})
+    password = unquote(head.decode("utf-8", "replace")).strip()
+    if len(pdf) > cas.MAX_BYTES:
+        raise HTTPException(413, detail={"code": "too_big", "message": cas.MESSAGES["too_big"]})
+    try:
+        st = await asyncio.to_thread(reader.read, pdf, password)
+    except cas.StatementUnreadable as exc:
+        raise HTTPException(422, detail={"code": exc.code, "message": exc.message}) from None
+    finally:
+        password = ""
+        del pdf
+    p = await _load_portfolio(data, owner)
+    try:
+        p = portfolio.replace_statement(p, st.holdings, st.date, st.kind, now())
+    except portfolio.OlderStatement as exc:
+        msg = f"This statement is dated {exc.given}, older than the one already kept ({exc.kept}). Nothing was changed."
+        raise HTTPException(409, detail={"code": "older_statement", "message": msg}) from None
+    await _save_portfolio(data, owner, p)
+    log.info("portfolio statement read: %s, %d holdings", st.kind, len(st.holdings))
+    return _no_store(await _view(p, b, mk, nav_src))
+
+
+class ManualIn(BaseModel):
+    kind: portfolio.ManualKind
+    label: str = Field(default="", max_length=60)
+    value: float = Field(ge=0, le=1e11)
+    as_of: str = Field(min_length=10, max_length=10)
+    invested: float | None = Field(default=None, ge=0, le=1e11)
+    my_monthly: float | None = Field(default=None, ge=0, le=1e8)
+    employer_monthly: float | None = Field(default=None, ge=0, le=1e8)
+
+
+def _manual(entry_id: str, body: ManualIn) -> portfolio.ManualEntry:
+    try:
+        return portfolio.ManualEntry(id=entry_id, **body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(422, detail={"code": "bad_date", "message": "Use a date like 2026-12-01."}) from exc
+
+
+@app.post("/api/admin/portfolio/manual", response_model=PortfolioView, status_code=201)
+async def add_manual(body: ManualIn, owner: OwnerDep, data: PortfolioDep, b: BackupDep, mk: MarketOptDep, nav_src: NavsDep):
+    """AC-18.6: add EPF, NPS, an FD, PPF, gold or cash."""
+    p = await _load_portfolio(data, owner)
+    if len(p.manual) >= portfolio.MAX_MANUAL:
+        raise HTTPException(422, detail={"code": "too_many", "message": f"Up to {portfolio.MAX_MANUAL} entries."})
+    p = p.model_copy(update={"manual": [*p.manual, _manual(portfolio.new_id(body.kind), body)], "updated_at": iso(now())})
+    await _save_portfolio(data, owner, p)
+    return _no_store(await _view(p, b, mk, nav_src), 201)
+
+
+@app.put("/api/admin/portfolio/manual/{entry_id}", response_model=PortfolioView)
+async def edit_manual(entry_id: str, body: ManualIn, owner: OwnerDep, data: PortfolioDep, b: BackupDep, mk: MarketOptDep, nav_src: NavsDep):
+    """AC-18.6: edit an entry."""
+    p = await _load_portfolio(data, owner)
+    if not any(m.id == entry_id for m in p.manual):
+        raise HTTPException(404, detail={"code": "not_found", "message": "That entry isn't there any more."})
+    manual = [_manual(entry_id, body) if m.id == entry_id else m for m in p.manual]
+    p = p.model_copy(update={"manual": manual, "updated_at": iso(now())})
+    await _save_portfolio(data, owner, p)
+    return _no_store(await _view(p, b, mk, nav_src))
+
+
+@app.delete("/api/admin/portfolio/manual/{entry_id}", response_model=PortfolioView)
+async def delete_manual(entry_id: str, owner: OwnerDep, data: PortfolioDep, b: BackupDep, mk: MarketOptDep, nav_src: NavsDep):
+    """AC-18.6: delete an entry."""
+    p = await _load_portfolio(data, owner)
+    p = p.model_copy(update={"manual": [m for m in p.manual if m.id != entry_id], "updated_at": iso(now())})
+    await _save_portfolio(data, owner, p)
+    return _no_store(await _view(p, b, mk, nav_src))
+
+
+@app.put("/api/admin/portfolio/goals", response_model=PortfolioView)
+async def set_goals(body: portfolio.Goals, owner: OwnerDep, data: PortfolioDep, b: BackupDep, mk: MarketOptDep, nav_src: NavsDep):
+    """AC-18.12: age, years to goal, risk comfort and monthly expenses."""
+    p = await _load_portfolio(data, owner)
+    p = p.model_copy(update={"goals": body, "updated_at": iso(now())})
+    await _save_portfolio(data, owner, p)
+    return _no_store(await _view(p, b, mk, nav_src))
+
+
+@app.post("/api/admin/portfolio/checkup", response_model=PortfolioView)
+async def portfolio_checkup(owner: OwnerDep, data: PortfolioDep, b: BackupDep, mk: MarketOptDep, nav_src: NavsDep):
+    """AC-18.13 to AC-18.17: one Gemini check-up of the numbers (never Studio AI). When it can't run, the page still
+    answers, with the reason in `checkup_state`."""
+    p = await _load_portfolio(data, owner)
+    view = await _view(p, b, mk, nav_src)
+    if not view.has_data:
+        return _no_store(view)
+    ready, why = await b.gemini_ready("portfolio")
+    if not ready:
+        view.checkup_state = CheckupState(ready=False, reason=why, message=portfolio_ai.REASONS.get(why, "The AI check-up can't run now."))
+        return _no_store(view)
+    facts_in = portfolio_ai.check_input(view.totals, view.by_asset, view.by_source, view.facts, p.goals)
+    try:
+        result = await portfolio_ai.run_checkup(b, facts_in, p.statement_date)
+    except portfolio_ai.CheckFailed as exc:
+        ready, why = await b.gemini_ready("portfolio")
+        reason = exc.reason if exc.reason != "no_answer" or ready else why
+        view.checkup_state = CheckupState(ready=ready, reason=reason, message=portfolio_ai.REASONS.get(reason, "The AI check-up failed."))
+        return _no_store(view)
+    p = await _load_portfolio(data, owner)  # anything saved meanwhile stays
+    p = p.model_copy(update={"checkup": result, "checkup_stale": False, "updated_at": iso(now())})
+    await _save_portfolio(data, owner, p)
+    view.checkup, view.checkup_stale = result, False
+    ready, why = await b.gemini_ready("portfolio")
+    view.checkup_state = CheckupState(ready=ready, reason=why, message="" if ready else portfolio_ai.REASONS.get(why, ""))
+    return _no_store(view)
+
+
+@app.delete("/api/admin/portfolio")
+async def delete_portfolio(owner: OwnerDep, data: PortfolioDep, confirm: str = ""):
+    """AC-18.7: everything goes (holdings, entries, goals, check-up), only with confirm=yes."""
+    if confirm != "yes":
+        raise HTTPException(422, detail={"code": "confirm_needed", "message": "Confirm to delete all your portfolio data."})
+    try:
+        await data.delete(owner)
+    except portfolio.PortfolioUnavailable as exc:
+        raise _portfolio_offline(exc) from exc
+    log.info("portfolio data deleted")
+    return JSONResponse({"deleted": True}, headers={"Cache-Control": "no-store"})

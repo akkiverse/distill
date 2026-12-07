@@ -238,3 +238,17 @@ Pushed to `cr/0010-news-sources` after each task.
 
 
 - [ ] Tag pending: add tag v0.11.1 on 5089b62 and a GitHub Release (close milestone v0.11.1) from a local session.
+
+## CR-0016: My Portfolio page with an AI check-up (E15)
+
+| # | Task | Serves | Done |
+|---|---|---|---|
+| 1 | Issue #33 (US-18), milestone v0.12.0, label `area: portfolio`; branch `cr/0016-my-portfolio` from `main` | all | Yes |
+| 2 | Portfolio store (`distill_portfolio`), what is kept, newer-statement replace and change list | AC-18.1, AC-18.3, AC-18.5, AC-18.7, AC-18.18 | Yes |
+| 3 | Statement reader (casparser in memory, plain reasons), upload route with the 4 MB cap | AC-18.2 to AC-18.4 | Yes |
+| 4 | Values (market database, AMFI NAVs), totals, mix, facts; manual entries and goal settings | AC-18.6, AC-18.8 to AC-18.12 | Yes |
+| 5 | Gemini check-up: numbers-only input, number rule, buy/sell filter, shared limits, portfolio switch and model | AC-18.13 to AC-18.17 | Yes |
+| 6 | Screen: My Portfolio, admin-only links, Portfolio model box on AI settings | AC-18.1, AC-18.8 to AC-18.17 | Yes |
+| 7 | Tests (47 pytest, 17 Vitest), full suites, build, lint | all | Yes |
+| 8 | Visual check at 375 and 1280 px, light and dark | all | Yes |
+| 9 | Records (spec, CR, ADR-0012, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
