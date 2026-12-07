@@ -4,6 +4,7 @@ Every change to Distill is recorded here: what changed, why, and how it affected
 
 | CR | Change | Why (short) | Status | Release |
 |---|---|---|---|---|
+| [CR-0016](CR-0016-my-portfolio.md) | My Portfolio page with an AI check-up (founder only) | New feature requested by the founder (E15) | In review | v0.12.0 (planned) |
 | [CR-0015](CR-0015-smooth-app-and-signin.md) | A smoother, faster app, and no sign-in asked for no reason | Bug fix requested by the founder (B14) | Released | v0.11.1 |
 | [CR-0014](CR-0014-ai-test-buttons.md) | Test connection buttons on the AI settings screen | Improvement requested by the founder (I13) | Released | v0.11.0 |
 | [CR-0013](CR-0013-gemini-backup-ai.md) | Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin | Improvement requested by the founder (I12) | Released | v0.10.0 |

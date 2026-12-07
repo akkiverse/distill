@@ -1,8 +1,8 @@
 # Distill: Test report
 
-**Run:** 2026-12-06 · **Commit:** latest on `cr/0015-smooth-and-signin` (CR-0015) · **Result:** 469 of 469 tests passing (309 pytest, 160 Vitest); every acceptance criterion covered (AC-17.1 to AC-17.9 added) · **Database tests:** against throwaway local Postgres databases started by the test run (`DISTILL_REQUIRE_PG=1`) · **Build:** `npm run build` passes (JS 80 kB gzipped); Ruff lint and format clean
+**Run:** 2026-12-07 · **Commit:** latest on `cr/0016-my-portfolio` (CR-0016) · **Result:** 533 of 533 tests passing (356 pytest, 177 Vitest); every acceptance criterion covered (AC-18.1 to AC-18.19 added) · **Database tests:** against throwaway local Postgres databases started by the test run · **Build:** `npm run build` passes (JS 86 kB gzipped); Ruff lint and format clean
 
-Previous runs: CR-0014 (2026-12-06) 445 of 445 passing; CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
+Previous runs: CR-0015 (2026-12-06) 469 of 469 passing; CR-0014 (2026-12-06) 445 of 445 passing; CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
 
 ## Traceability: acceptance criteria to tests
 
@@ -146,6 +146,25 @@ Previous runs: CR-0014 (2026-12-06) 445 of 445 passing; CR-0013 (2026-12-06) 419
 | AC-17.7 | `us17_smooth.test.tsx` "AC-17.7" (back to the Feed at the same place, other screens at the top; entrance only on first draw) | Pass |
 | AC-17.8 | `us17_smooth.test.tsx` "AC-17.8" (style sheet: solid cards and notes, no fixed page background, fixed aurora layer, touch-screen bars) | Pass |
 | AC-17.9 | `us17_smooth.test.tsx` "AC-17.9" (one status call on opening; banner shows when offline) | Pass |
+| AC-18.1 | `test_us18_portfolio.py::test_ac_18_1_non_admin_refused` (6 routes), `test_ac_18_1_row_is_the_admins_own`; `us18_portfolio.test.tsx` "AC-18.1" (3 tests: links only for the admin; no portfolio call for others) | Pass |
+| AC-18.2 | `test_us18_portfolio.py::test_ac_18_2_upload_ok_read_in_memory`, `test_ac_18_2_larger_than_4_mb_refused`, `test_ac_18_2_live_reader_refuses_big_files_itself`; `us18_portfolio.test.tsx` "AC-18.2, AC-18.15" | Pass |
+| AC-18.3 | `test_us18_portfolio.py::test_ac_18_3_personal_fields_dropped_depository`, `test_ac_18_3_personal_fields_dropped_rta_and_stored`, `test_ac_18_3_decimal_inputs_become_numbers` | Pass |
+| AC-18.4 | `test_us18_portfolio.py::test_ac_18_4_unreadable_reasons_real_reader` (casparser on made-up PDFs: not a PDF, wrong password, scanned, not a statement), `test_ac_18_4_wrong_password_changes_nothing`, `test_ac_18_4_unreadable_from_reader`; `us18_portfolio.test.tsx` "AC-18.4" | Pass |
+| AC-18.5 | `test_us18_portfolio.py::test_ac_18_5_newer_statement_replaces_with_change_list`, `test_ac_18_5_older_statement_refused`; `us18_portfolio.test.tsx` "AC-18.5" | Pass |
+| AC-18.6 | `test_us18_portfolio.py::test_ac_18_6_epf_entry_add_edit_delete`, `test_ac_18_6_bad_entries_refused`; `us18_portfolio.test.tsx` "AC-18.6" | Pass |
+| AC-18.7 | `test_us18_portfolio.py::test_ac_18_7_delete_all_needs_confirm`; `us18_portfolio.test.tsx` "AC-18.7" | Pass |
+| AC-18.8 | `test_us18_portfolio.py::test_ac_18_8_totals_invested_and_gain`; `us18_portfolio.test.tsx` "AC-18.8, AC-18.9" | Pass |
+| AC-18.9 | `test_us18_portfolio.py::test_ac_18_9_mix_by_asset_and_source`; `us18_portfolio.test.tsx` "AC-18.8, AC-18.9" | Pass |
+| AC-18.10 | `test_us18_portfolio.py::test_ac_18_10_values_and_dates`, `test_ac_18_10_prices_unreachable_use_statement`, `test_ac_18_10_amfi_file_parsed`; `us18_portfolio.test.tsx` "AC-18.10" | Pass |
+| AC-18.11 | `test_us18_portfolio.py::test_ac_18_11_facts_maths`, `test_ac_18_11_facts_unit_top_10_and_no_expenses`; `us18_portfolio.test.tsx` "AC-18.11" | Pass |
+| AC-18.12 | `test_us18_portfolio.py::test_ac_18_12_goals_saved_and_checked`; `us18_portfolio.test.tsx` "AC-18.12" | Pass |
+| AC-18.13 | `test_us18_portfolio.py::test_ac_18_13_gemini_request_holds_no_personal_fields` | Pass |
+| AC-18.14 | `test_us18_portfolio.py::test_ac_18_14_three_parts_and_number_rule`, `test_ac_18_14_nothing_usable_is_an_error`; `us18_portfolio.test.tsx` "AC-18.14" | Pass |
+| AC-18.15 | `test_us18_portfolio.py::test_ac_18_15_kept_with_date_and_stale_after_upload`; `us18_portfolio.test.tsx` "AC-18.2, AC-18.15", "AC-18.15" | Pass |
+| AC-18.16 | `test_us18_portfolio.py::test_ac_18_16_daily_limit_tokens_and_pause`, `test_ac_18_16_portfolio_model_box`; `us18_portfolio.test.tsx` "AC-18.16" | Pass |
+| AC-18.17 | `test_us18_portfolio.py::test_ac_18_17_no_checkup_but_facts_shown` (no key, switched off, paused, daily limit), `test_ac_18_17_no_data_no_checkup`; `us18_portfolio.test.tsx` "AC-18.17" | Pass |
+| AC-18.18 | `test_us18_portfolio.py::test_ac_18_18_not_in_device_copy_or_logs`, `test_ac_18_18_postgres_round_trip`; `us18_portfolio.test.tsx` "AC-18.18" | Pass |
+| AC-18.19 | `test_us18_portfolio.py::test_ac_18_19_ai_settings_saved_before_still_load`, `test_ac_18_19_feed_backup_still_follows_its_own_switch`; every earlier test still passing | Pass |
 | AC-9.8 with CR-0006 | `test_us10_watchlist_strip.py::test_ac_9_8_india_gold_rate_and_bonds_are_founder_only` (MCX gold rate and Sovereign Gold Bonds come from Zerodha) | Pass |
 | Compatibility (CR-0006) | Account copies and device copies saved by v0.4.0 (`AC-10.12` tests above); a copy saved by v0.5.0 validates against v0.4.0's watchlist model, so a rollback stays safe | Pass |
 | Compatibility (CR-0005) | `test_us9_watchlist.py::test_compat_v030_copy_loads_with_empty_watchlist` (account copy from v0.3.0; a v0.3.0 device can't wipe the list); `us9_prices.test.tsx` "CR-0005: a device copy saved by v0.3.0" | Pass |
@@ -249,6 +268,15 @@ Built UI served locally (`vite preview`) with the API answered by Playwright (sa
 - Same tokens and look; only the per-card and per-note blur, the fixed page background and (on touch screens) the frosted bars were removed, because they cost the most while scrolling.
 - Hover lift and glow only with a mouse (`hover: hover`); keyboard focus keeps the glow.
 - One entrance moment kept (cards slide in on first draw); `prefers-reduced-motion` still turns it off.
+
+## Visual check (CR-0016)
+
+Built UI served locally (`vite preview`) with the API answered by Playwright (sample data, no real person), at 375 px and 1280 px, light and dark: the whole My Portfolio page (summary, mix bars, facts, check-up, holdings with dates and "old" marks, upload, entries, goals, delete). No sideways scroll. The check-up label and button were put on separate lines after the first look.
+
+## Design checklist (CR-0016)
+- Same tokens, panels and buttons as the AI settings screen; the total in the display font with tabular figures; mix bars with a text legend and an accessible name.
+- Labelled fields, 44 px targets, visible focus; old values marked in amber with words ("old"), not colour alone.
+- No new motion; no emoji; inline SVG icons only.
 
 ## Releases
 - v0.11.1 (2026-12-06): CR-0015 A smoother, faster app, and no sign-in asked for no reason (B14), 469 of 469 tests passing, released through [PR #32](https://github.com/akkiverse/distill/pull/32).

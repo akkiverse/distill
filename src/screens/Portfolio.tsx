@@ -397,7 +397,7 @@ export function Portfolio() {
 
           <div className="ai-panel pf-check" data-testid="pf-check">
             <h2 className="settings-h">AI check-up</h2>
-            <p className="small pf-label">{v.checkup_state.label}</p>
+            <p><span className="small pf-label">{v.checkup_state.label}</span></p>
             {v.checkup_stale && v.checkup && <p className="note amber" role="status"><IconAlert width={16} height={16} />This check-up is from before your latest statement.</p>}
             {!v.checkup_state.ready && v.checkup_state.reason !== "no_data" && (
               <p className="note" role="status" data-testid="pf-check-why"><IconAlert width={16} height={16} />{v.checkup_state.message} The facts above are still up to date.</p>

@@ -121,3 +121,9 @@ tests/api/                   pytest acceptance tests;  src/__tests__/  Vitest ac
 - **Detail and cache (AC-15.7):** `detail()` uses the router's `cached_when_backup()`, `write_for()` (8,000 characters to Gemini) and `remember()` (36 hours); curation cache keyed by address, sections and keywords (24 hours).
 - **Settings screen (AC-15.8 to AC-15.11):** `ai_control.py` (memory and Postgres), `GET, PUT /api/admin/ai`, `AdminAI.tsx` at `#/admin/ai`, links from Settings and News sources; `Post.tsx` shows the admin which cards Gemini made.
 - **Keeping existing data working (AC-15.12):** cards only gain the optional `ai_by`, ignored by v0.9.0; new tables and rows are ignored by v0.9.0, so a rollback is safe; every existing response keeps its fields; `/api/ai/status` keeps its shape.
+
+## CR-0016: My Portfolio page with an AI check-up (feature E15)
+- **Approach:** a new admin-only screen and API. The statement is read in memory by casparser behind a `StatementReader` adapter; only allowed fields are kept in a new `distill_portfolio` table; values from the market database and AMFI; facts in Python; Gemini check-up through the shared `Backup` with its own switch and model. See [CR-0016](../changes/CR-0016-my-portfolio.md) and [ADR-0012](../adr/0012-portfolio-statement-in-memory-and-numbers-only-ai.md).
+- **Files:** `backend/distill/portfolio.py`, `cas.py`, `navs.py`, `portfolio_ai.py` (new); `app.py`, `backup.py`, `ai_control.py`; `src/screens/Portfolio.tsx` (new), `App.tsx`, `Settings.tsx`, `AdminAI.tsx`, `api.ts`, `types.ts`, `styles.css`.
+- **Existing data:** no existing shape changes; older `ai_settings` load with portfolio defaults; the feed's backup keeps its own switch and model.
+- **Risks:** a CAS layout casparser can't read (refused with a reason, nothing changes); AMFI or the market database unreachable (statement values with a note); Vercel's 4.5 MB body limit (raw body, 4 MB cap).

@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- E15: My Portfolio, a private page for the Distill admin only. Upload the NSDL or CDSL statement (CAS) PDF with its password (read in memory, never kept) and add EPF, NPS, FDs, PPF, gold and cash by hand. The page shows the total, invested vs today, the mix by asset and by source, holdings with today's value and date (market prices for shares, AMFI's daily NAV for funds), facts worked out by Distill (top 10, stocks above 10%, regular vs direct plans, funds per category, emergency fund in months) and a Gemini check-up of the numbers only, in three parts, for education and not investment advice. The AI settings screen gets a Portfolio check-up box with its own switch and model. See [CR-0016](docs/changes/CR-0016-my-portfolio.md).
+
 ## [0.11.1] - 2026-12-06
 
 ### Fixed
