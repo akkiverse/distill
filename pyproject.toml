@@ -5,6 +5,7 @@ description = "Distill API: news for chosen sections and keywords, curated by St
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "casparser>=1.4.1",
     "fastapi>=0.115",
     "feedparser>=6.0.11",
     "google-genai>=1.0",
@@ -17,6 +18,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pypdf>=5.0",
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
     "ruff>=0.8",
