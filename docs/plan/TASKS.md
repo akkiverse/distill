@@ -252,4 +252,5 @@ Pushed to `cr/0010-news-sources` after each task.
 | 7 | Tests (47 pytest, 17 Vitest), full suites, build, lint | all | Yes |
 | 8 | Visual check at 375 and 1280 px, light and dark | all | Yes |
 | 9 | Records (spec, CR, ADR-0012, architecture, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
+
 - [ ] Tag pending: add tag v0.12.0 on 2a7d0b4 and a GitHub Release (close milestone v0.12.0) from a local session.
