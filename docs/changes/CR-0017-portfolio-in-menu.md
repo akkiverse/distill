@@ -1,9 +1,9 @@
 # CR-0017: My Portfolio in the menu bar on phones too
 
-- **Status:** In review
+- **Status:** Released
 - **Requested by:** Founder (board notes, B16)
 - **Date:** 2026-12-07
-- **Release:** (on release, a patch: v0.12.1)
+- **Release:** v0.12.1 (released 2026-12-07)
 - **Pull request:** https://github.com/akkiverse/distill/pull/36
 - **Issue:** #35
 

@@ -288,6 +288,7 @@ Built UI served locally (`vite preview`) with the API answered by Playwright (ad
 - Tap targets stay at least 44 px high and 72 px wide at 360 px; no new motion.
 
 ## Releases
+- v0.12.1 (2026-12-07): CR-0017 My Portfolio in the menu bar on phones too (B16), 537 of 537 tests passing, released through [PR #36](https://github.com/akkiverse/distill/pull/36).
 - v0.12.0 (2026-12-07): CR-0016 My Portfolio page with an AI check-up, founder only (E15), 533 of 533 tests passing, released through [PR #34](https://github.com/akkiverse/distill/pull/34).
 - v0.11.1 (2026-12-06): CR-0015 A smoother, faster app, and no sign-in asked for no reason (B14), 469 of 469 tests passing, released through [PR #32](https://github.com/akkiverse/distill/pull/32).
 - v0.11.0 (2026-12-06): CR-0014 Test connection buttons on the AI settings screen (I13), 445 of 445 tests passing, released through [PR #30](https://github.com/akkiverse/distill/pull/30).
