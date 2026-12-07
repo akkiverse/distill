@@ -1,6 +1,6 @@
 # Distill: Test report
 
-**Run:** 2026-12-07 · **Commit:** latest on `cr/0016-my-portfolio` (CR-0016) · **Result:** 533 of 533 tests passing (356 pytest, 177 Vitest); every acceptance criterion covered (AC-18.1 to AC-18.19 added) · **Database tests:** against throwaway local Postgres databases started by the test run · **Build:** `npm run build` passes (JS 86 kB gzipped); Ruff lint and format clean
+**Run:** 2026-12-07 · **Commit:** latest on `cr/0017-portfolio-in-menu` (CR-0017) · **Result:** 537 of 537 tests passing (356 pytest, 181 Vitest); every acceptance criterion covered (AC-18.20 added, AC-18.1 changed) · **Database tests:** against throwaway local Postgres databases started by the test run · **Build:** `npm run build` passes (JS 86 kB gzipped); Ruff lint and format clean
 
 Previous runs: CR-0015 (2026-12-06) 469 of 469 passing; CR-0014 (2026-12-06) 445 of 445 passing; CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
 
@@ -146,7 +146,7 @@ Previous runs: CR-0015 (2026-12-06) 469 of 469 passing; CR-0014 (2026-12-06) 445
 | AC-17.7 | `us17_smooth.test.tsx` "AC-17.7" (back to the Feed at the same place, other screens at the top; entrance only on first draw) | Pass |
 | AC-17.8 | `us17_smooth.test.tsx` "AC-17.8" (style sheet: solid cards and notes, no fixed page background, fixed aurora layer, touch-screen bars) | Pass |
 | AC-17.9 | `us17_smooth.test.tsx` "AC-17.9" (one status call on opening; banner shows when offline) | Pass |
-| AC-18.1 | `test_us18_portfolio.py::test_ac_18_1_non_admin_refused` (6 routes), `test_ac_18_1_row_is_the_admins_own`; `us18_portfolio.test.tsx` "AC-18.1" (3 tests: links only for the admin; no portfolio call for others) | Pass |
+| AC-18.1 | `test_us18_portfolio.py::test_ac_18_1_non_admin_refused` (6 routes), `test_ac_18_1_row_is_the_admins_own`; `us18_portfolio.test.tsx` "AC-18.1" (3 tests: links only for the admin, in both menu bars and Settings; no portfolio call for others); `b16_portfolio_menu.test.tsx` "AC-18.20, AC-18.1" (2 tests) | Pass |
 | AC-18.2 | `test_us18_portfolio.py::test_ac_18_2_upload_ok_read_in_memory`, `test_ac_18_2_larger_than_4_mb_refused`, `test_ac_18_2_live_reader_refuses_big_files_itself`; `us18_portfolio.test.tsx` "AC-18.2, AC-18.15" | Pass |
 | AC-18.3 | `test_us18_portfolio.py::test_ac_18_3_personal_fields_dropped_depository`, `test_ac_18_3_personal_fields_dropped_rta_and_stored`, `test_ac_18_3_decimal_inputs_become_numbers` | Pass |
 | AC-18.4 | `test_us18_portfolio.py::test_ac_18_4_unreadable_reasons_real_reader` (casparser on made-up PDFs: not a PDF, wrong password, scanned, not a statement), `test_ac_18_4_wrong_password_changes_nothing`, `test_ac_18_4_unreadable_from_reader`; `us18_portfolio.test.tsx` "AC-18.4" | Pass |
@@ -165,6 +165,7 @@ Previous runs: CR-0015 (2026-12-06) 469 of 469 passing; CR-0014 (2026-12-06) 445
 | AC-18.17 | `test_us18_portfolio.py::test_ac_18_17_no_checkup_but_facts_shown` (no key, switched off, paused, daily limit), `test_ac_18_17_no_data_no_checkup`; `us18_portfolio.test.tsx` "AC-18.17" | Pass |
 | AC-18.18 | `test_us18_portfolio.py::test_ac_18_18_not_in_device_copy_or_logs`, `test_ac_18_18_postgres_round_trip`; `us18_portfolio.test.tsx` "AC-18.18" | Pass |
 | AC-18.19 | `test_us18_portfolio.py::test_ac_18_19_ai_settings_saved_before_still_load`, `test_ac_18_19_feed_backup_still_follows_its_own_switch`; every earlier test still passing | Pass |
+| AC-18.20 | `b16_portfolio_menu.test.tsx` "AC-18.20" (4 tests: Portfolio after Topics in the top and bottom bars with an icon; marked current on its page; non-admin and signed-out see the usual four) | Pass |
 | AC-9.8 with CR-0006 | `test_us10_watchlist_strip.py::test_ac_9_8_india_gold_rate_and_bonds_are_founder_only` (MCX gold rate and Sovereign Gold Bonds come from Zerodha) | Pass |
 | Compatibility (CR-0006) | Account copies and device copies saved by v0.4.0 (`AC-10.12` tests above); a copy saved by v0.5.0 validates against v0.4.0's watchlist model, so a rollback stays safe | Pass |
 | Compatibility (CR-0005) | `test_us9_watchlist.py::test_compat_v030_copy_loads_with_empty_watchlist` (account copy from v0.3.0; a v0.3.0 device can't wipe the list); `us9_prices.test.tsx` "CR-0005: a device copy saved by v0.3.0" | Pass |
@@ -278,7 +279,16 @@ Built UI served locally (`vite preview`) with the API answered by Playwright (sa
 - Labelled fields, 44 px targets, visible focus; old values marked in amber with words ("old"), not colour alone.
 - No new motion; no emoji; inline SVG icons only.
 
+## Visual check (CR-0017)
+
+Built UI served locally (`vite preview`) with the API answered by Playwright (admin sample, no real person), on My Portfolio at 360, 375 and 1280 px, light and dark: the phone bottom bar shows five buttons (Feed, Watchlist, Saved, Topics, Portfolio) with readable labels, no sideways scroll, and the current-page marker on Portfolio; the wide top bar shows Portfolio highlighted after Topics.
+
+## Design checklist (CR-0017)
+- Same bar, tokens and current-page marker as the other buttons; a new inline SVG pie-chart icon in the same 1.8 stroke style; no emoji.
+- Tap targets stay at least 44 px high and 72 px wide at 360 px; no new motion.
+
 ## Releases
+- v0.12.1 (2026-12-07): CR-0017 My Portfolio in the menu bar on phones too (B16), 537 of 537 tests passing, released through [PR #36](https://github.com/akkiverse/distill/pull/36).
 - v0.12.0 (2026-12-07): CR-0016 My Portfolio page with an AI check-up, founder only (E15), 533 of 533 tests passing, released through [PR #34](https://github.com/akkiverse/distill/pull/34).
 - v0.11.1 (2026-12-06): CR-0015 A smoother, faster app, and no sign-in asked for no reason (B14), 469 of 469 tests passing, released through [PR #32](https://github.com/akkiverse/distill/pull/32).
 - v0.11.0 (2026-12-06): CR-0014 Test connection buttons on the AI settings screen (I13), 445 of 445 tests passing, released through [PR #30](https://github.com/akkiverse/distill/pull/30).

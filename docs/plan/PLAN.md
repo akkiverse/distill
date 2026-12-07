@@ -127,3 +127,9 @@ tests/api/                   pytest acceptance tests;  src/__tests__/  Vitest ac
 - **Files:** `backend/distill/portfolio.py`, `cas.py`, `navs.py`, `portfolio_ai.py` (new); `app.py`, `backup.py`, `ai_control.py`; `src/screens/Portfolio.tsx` (new), `App.tsx`, `Settings.tsx`, `AdminAI.tsx`, `api.ts`, `types.ts`, `styles.css`.
 - **Existing data:** no existing shape changes; older `ai_settings` load with portfolio defaults; the feed's backup keeps its own switch and model.
 - **Risks:** a CAS layout casparser can't read (refused with a reason, nothing changes); AMFI or the market database unreachable (statement values with a note); Vercel's 4.5 MB body limit (raw body, 4 MB cap).
+
+## CR-0017: My Portfolio in the menu bar on phones too (bug fix B16)
+- **Approach:** one menu list in `App.tsx` (the four usual items, plus Portfolio for the admin) draws both the top bar and the phone bottom bar, so they can't drift apart; a new `IconPortfolio`. See [CR-0017](../changes/CR-0017-portfolio-in-menu.md).
+- **Files:** `src/App.tsx`, `src/components/Icons.tsx`; tests `src/__tests__/b16_portfolio_menu.test.tsx` (new), `us18_portfolio.test.tsx`.
+- **Existing data:** nothing stored changes; a rollback to v0.12.0 is safe.
+- **Risks:** five buttons on a 360 px phone (checked: 72 px each, labels fit).

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { IconBookmark, IconFeed, IconPrices, IconSettings, IconTopics, IconX } from "./components/Icons";
+import { IconBookmark, IconFeed, IconPortfolio, IconPrices, IconSettings, IconTopics, IconX } from "./components/Icons";
 import { Strip } from "./components/Strip";
 import { ThemeSwitch } from "./components/ThemeSwitch";
 import { useMe } from "./me";
@@ -53,6 +53,8 @@ const NAV = [
   { href: "#/saved", route: "/saved", label: "Saved", Icon: IconBookmark },
   { href: "#/topics", route: "/topics", label: "Topics", Icon: IconTopics },
 ];
+// AC-18.20 (CR-0017): the admin's My Portfolio sits in the menu bar with the others, on phones too.
+const PORTFOLIO_NAV = { href: "#/portfolio", route: "/portfolio", label: "Portfolio", Icon: IconPortfolio };
 
 function Shell() {
   const route = useHashRoute();
@@ -75,6 +77,7 @@ function Shell() {
   else screen = <Feed />;
   const active = route.startsWith("/post/") ? "/" : onWatchlist || onItem ? "/watchlist" : route === "/settings" || route.startsWith("/admin/") ? "/topics" : route;
   const admin = who?.signedIn === true && who.role === "admin"; // AC-18.1: only the admin sees the Portfolio link
+  const nav = admin ? [...NAV, PORTFOLIO_NAV] : NAV; // AC-18.20: top bar and bottom bar alike
   const isFeed = active === "/";
 
   // AC-10.1, AC-10.11: the strip on every screen, on the Feed only, or off; prices are read only while some are on screen (AC-9.9).
@@ -104,10 +107,9 @@ function Shell() {
           Distill
         </a>
         <nav className="nav-top" aria-label="Main">
-          {NAV.map(({ href, route: r, label }) => (
+          {nav.map(({ href, route: r, label }) => (
             <a key={r} href={href} aria-current={active === r ? "page" : undefined}>{label}</a>
           ))}
-          {admin && <a href="#/portfolio" aria-current={route === "/portfolio" ? "page" : undefined}>Portfolio</a>}
         </nav>
         <div className="who">
           <ThemeSwitch />
@@ -130,7 +132,7 @@ function Shell() {
         <a href="https://idea-studio-akkiverse.vercel.app">Part of Idea Studio by AkkiVerse</a>
       </footer>
       <nav className="nav-bottom" aria-label="Main">
-        {NAV.map(({ href, route: r, label, Icon }) => (
+        {nav.map(({ href, route: r, label, Icon }) => (
           <a key={r} href={href} aria-current={active === r ? "page" : undefined}><Icon /><span>{label}</span></a>
         ))}
       </nav>

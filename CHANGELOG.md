@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-07
+
+### Fixed
+- B16: My Portfolio is now in the menu bar on phones too. The bottom bar has a fifth button, Portfolio, after Topics (only for the Distill admin; everyone else sees the usual four), and the top bar on wide screens keeps its Portfolio link. See [CR-0017](docs/changes/CR-0017-portfolio-in-menu.md).
+
 ## [0.12.0] - 2026-12-07
 
 ### Added
@@ -110,6 +115,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - First version (MVP), built from the approved spec. See [CR-0001](docs/changes/CR-0001-mvp.md).
 
+[0.12.1]: https://github.com/akkiverse/distill/pull/36
 [0.12.0]: https://github.com/akkiverse/distill/pull/34
 [0.11.1]: https://github.com/akkiverse/distill/pull/32
 [0.11.0]: https://github.com/akkiverse/distill/pull/30
