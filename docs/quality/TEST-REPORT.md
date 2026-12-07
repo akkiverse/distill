@@ -279,6 +279,7 @@ Built UI served locally (`vite preview`) with the API answered by Playwright (sa
 - No new motion; no emoji; inline SVG icons only.
 
 ## Releases
+- v0.12.0 (2026-12-07): CR-0016 My Portfolio page with an AI check-up, founder only (E15), 533 of 533 tests passing, released through [PR #34](https://github.com/akkiverse/distill/pull/34).
 - v0.11.1 (2026-12-06): CR-0015 A smoother, faster app, and no sign-in asked for no reason (B14), 469 of 469 tests passing, released through [PR #32](https://github.com/akkiverse/distill/pull/32).
 - v0.11.0 (2026-12-06): CR-0014 Test connection buttons on the AI settings screen (I13), 445 of 445 tests passing, released through [PR #30](https://github.com/akkiverse/distill/pull/30).
 - v0.10.0 (2026-12-06): CR-0013 Gemini backup AI when Studio AI is offline, with an AI settings screen for the admin (I12), 419 of 419 tests passing, released through [PR #28](https://github.com/akkiverse/distill/pull/28).
