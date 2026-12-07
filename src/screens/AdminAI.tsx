@@ -263,7 +263,7 @@ export function AdminAI() {
             <h2 className="settings-h">Portfolio check-up (Google Gemini)</h2>
             <p className="small muted">My Portfolio's "Check my portfolio" button asks Gemini only (never Studio AI). It shares the key, the daily limit and the pause above.</p>
             <label className="switch-row">
-              <span className="switch-name">Use Gemini for the portfolio check-up</span>
+              <span className="switch-name">Allow the portfolio check-up</span>
               <input
                 type="checkbox" role="switch" className="switch" checked={data.portfolio_on ?? true} disabled={busy}
                 onChange={() => void save({ backup_on: data.backup_on, model: data.model, daily_limit: data.daily_limit, portfolio_on: !(data.portfolio_on ?? true), portfolio_model: data.portfolio_model ?? data.model },
