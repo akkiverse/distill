@@ -13,9 +13,9 @@ Distill is a purposeful alternative to scrolling social media for news. You pick
 
 | | |
 |---|---|
-| Stage | Live: v0.12.1, released 7 Dec 2026 ([live app](https://distill-akkiverse.vercel.app)) |
-| Acceptance tests | 537 of 537 passing on `main` (v0.12.1); 539 of 539 on `cr/0018-amfi-new-columns` ([report](docs/quality/TEST-REPORT.md)) |
-| Latest change | [CR-0018](docs/changes/CR-0018-amfi-new-columns.md): fund NAVs not read since AMFI added columns (bug fix, in review) |
+| Stage | Live: v0.12.2, released 8 Dec 2026 ([live app](https://distill-akkiverse.vercel.app)) |
+| Acceptance tests | 539 of 539 passing on `main` (v0.12.2) ([report](docs/quality/TEST-REPORT.md)) |
+| Latest change | [CR-0018](docs/changes/CR-0018-amfi-new-columns.md): fund NAVs not read since AMFI added columns (bug fix, released in v0.12.2) |
 
 ## Stack
 
