@@ -1,8 +1,8 @@
 # Distill: Test report
 
-**Run:** 2026-12-07 · **Commit:** latest on `cr/0017-portfolio-in-menu` (CR-0017) · **Result:** 537 of 537 tests passing (356 pytest, 181 Vitest); every acceptance criterion covered (AC-18.20 added, AC-18.1 changed) · **Database tests:** against throwaway local Postgres databases started by the test run · **Build:** `npm run build` passes (JS 86 kB gzipped); Ruff lint and format clean
+**Run:** 2026-12-08 · **Commit:** latest on `cr/0018-amfi-new-columns` (CR-0018) · **Result:** 539 of 539 tests passing (358 pytest, 181 Vitest); every acceptance criterion covered (AC-18.10 changed) · **Database tests:** against throwaway local Postgres databases started by the test run · **Build:** `npm run build` passes; Ruff lint and format clean
 
-Previous runs: CR-0015 (2026-12-06) 469 of 469 passing; CR-0014 (2026-12-06) 445 of 445 passing; CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
+Previous runs: CR-0017 (2026-12-07) 537 of 537 passing; CR-0015 (2026-12-06) 469 of 469 passing; CR-0014 (2026-12-06) 445 of 445 passing; CR-0013 (2026-12-06) 419 of 419 passing; CR-0012 (2026-11-27) 355 of 355 passing; CR-0011 (2026-11-27) 308 of 308 passing; CR-0010 (2026-11-27) 257 of 257 passing; CR-0009 (2026-11-27) 228 of 228 passing; CR-0008 (2026-11-27) 225 of 225 passing; CR-0007 (2026-11-26) 202 of 202 passing; CR-0006 (2026-11-26) 194 of 194 passing; CR-0005 (2026-11-26) 132 of 132 passing; CR-0004 (2026-11-26) 81 of 81 passing; CR-0003 (2026-11-26) 63 of 63 passing; CR-0002 (2026-11-26) 58 of 58 passing; CR-0001 (2026-11-25) 51 of 51 passing.
 
 ## Traceability: acceptance criteria to tests
 
@@ -155,7 +155,7 @@ Previous runs: CR-0015 (2026-12-06) 469 of 469 passing; CR-0014 (2026-12-06) 445
 | AC-18.7 | `test_us18_portfolio.py::test_ac_18_7_delete_all_needs_confirm`; `us18_portfolio.test.tsx` "AC-18.7" | Pass |
 | AC-18.8 | `test_us18_portfolio.py::test_ac_18_8_totals_invested_and_gain`; `us18_portfolio.test.tsx` "AC-18.8, AC-18.9" | Pass |
 | AC-18.9 | `test_us18_portfolio.py::test_ac_18_9_mix_by_asset_and_source`; `us18_portfolio.test.tsx` "AC-18.8, AC-18.9" | Pass |
-| AC-18.10 | `test_us18_portfolio.py::test_ac_18_10_values_and_dates`, `test_ac_18_10_prices_unreachable_use_statement`, `test_ac_18_10_amfi_file_parsed`; `us18_portfolio.test.tsx` "AC-18.10" | Pass |
+| AC-18.10 | `test_us18_portfolio.py::test_ac_18_10_amfi_eight_column_file_parsed`, `test_ac_18_10_unreadable_amfi_file_is_said_on_the_page` (CR-0018), `test_ac_18_10_values_and_dates`, `test_ac_18_10_prices_unreachable_use_statement`, `test_ac_18_10_amfi_file_parsed`; `us18_portfolio.test.tsx` "AC-18.10" | Pass |
 | AC-18.11 | `test_us18_portfolio.py::test_ac_18_11_facts_maths`, `test_ac_18_11_facts_unit_top_10_and_no_expenses`; `us18_portfolio.test.tsx` "AC-18.11" | Pass |
 | AC-18.12 | `test_us18_portfolio.py::test_ac_18_12_goals_saved_and_checked`; `us18_portfolio.test.tsx` "AC-18.12" | Pass |
 | AC-18.13 | `test_us18_portfolio.py::test_ac_18_13_gemini_request_holds_no_personal_fields` | Pass |
@@ -288,6 +288,7 @@ Built UI served locally (`vite preview`) with the API answered by Playwright (ad
 - Tap targets stay at least 44 px high and 72 px wide at 360 px; no new motion.
 
 ## Releases
+- v0.12.2 (2026-12-08): CR-0018 Fund NAVs not read since AMFI added columns (B17), 539 of 539 tests passing, released through [PR #38](https://github.com/akkiverse/distill/pull/38).
 - v0.12.1 (2026-12-07): CR-0017 My Portfolio in the menu bar on phones too (B16), 537 of 537 tests passing, released through [PR #36](https://github.com/akkiverse/distill/pull/36).
 - v0.12.0 (2026-12-07): CR-0016 My Portfolio page with an AI check-up, founder only (E15), 533 of 533 tests passing, released through [PR #34](https://github.com/akkiverse/distill/pull/34).
 - v0.11.1 (2026-12-06): CR-0015 A smoother, faster app, and no sign-in asked for no reason (B14), 469 of 469 tests passing, released through [PR #32](https://github.com/akkiverse/distill/pull/32).

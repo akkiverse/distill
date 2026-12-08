@@ -4,6 +4,7 @@ Every change to Distill is recorded here: what changed, why, and how it affected
 
 | CR | Change | Why (short) | Status | Release |
 |---|---|---|---|---|
+| [CR-0018](CR-0018-amfi-new-columns.md) | Fund NAVs not read since AMFI added columns to its NAV file | Bug fix (AMFI's file changed) | Released | v0.12.2 |
 | [CR-0017](CR-0017-portfolio-in-menu.md) | My Portfolio in the menu bar on phones too | Bug fix requested by the founder (B16) | Released | v0.12.1 |
 | [CR-0016](CR-0016-my-portfolio.md) | My Portfolio page with an AI check-up (founder only) | New feature requested by the founder (E15) | Released | v0.12.0 |
 | [CR-0015](CR-0015-smooth-app-and-signin.md) | A smoother, faster app, and no sign-in asked for no reason | Bug fix requested by the founder (B14) | Released | v0.11.1 |

@@ -515,6 +515,41 @@ def test_ac_18_10_amfi_file_parsed():
     assert got == {FUND_DIRECT: Price(value=2100.5, day="2026-12-05"), FUND_REGULAR: Price(value=110.25, day="2026-12-05")}
 
 
+NAV_FILE_8 = (
+    "Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date\n \n"
+    "Open Ended Schemes(Equity Scheme - Flexi Cap Fund)\n \nSample Mutual Fund\n \n"
+    f"118955;{FUND_DIRECT};-;Sample Flexi Cap Fund;Direct Plan;Growth Option;2100.5000;07-Dec-2026\n"
+    f"120000;INF000000001;{FUND_REGULAR};Sample Fund;Regular Plan;IDCW Option;110.25;07-Dec-2026\n"
+    "140000;INF888888888;-;Bad NAV;;;N.A.;07-Dec-2026\n"
+)
+
+
+def test_ac_18_10_amfi_eight_column_file_parsed():
+    """AC-18.10 (changed CR-0018): AMFI's 8-column file (Plan and Option in their own columns) gives the same NAVs."""
+    got = navs.parse_nav_file(NAV_FILE_8, {FUND_DIRECT, FUND_REGULAR})
+    assert got == {FUND_DIRECT: Price(value=2100.5, day="2026-12-07"), FUND_REGULAR: Price(value=110.25, day="2026-12-07")}
+
+
+def test_ac_18_10_unreadable_amfi_file_is_said_on_the_page():
+    """AC-18.10 (changed CR-0018): a NAV file with no readable line (a new layout) is "can't be read", so the page says so
+    and shows statement values, instead of quietly finding nothing; an 8-column file through the live adapter works."""
+    import asyncio
+
+    import httpx
+
+    def serve(text):
+        return httpx.MockTransport(lambda req: httpx.Response(200, text=text))
+
+    navs.forget_cache()
+    with pytest.raises(navs.NavsUnavailable):
+        asyncio.run(navs.AmfiNavs(None, transport=serve("A;B;C;D;E;F;G;H\n<html>new layout</html>\n")).navs([FUND_DIRECT]))
+    navs.forget_cache()
+    got = asyncio.run(navs.AmfiNavs(None, transport=serve(NAV_FILE_8)).navs([FUND_DIRECT]))
+    assert got == {FUND_DIRECT: Price(value=2100.5, day="2026-12-07")}
+    navs.forget_cache()
+    assert asyncio.run(navs.AmfiNavs(None, transport=serve(NAV_FILE_8)).navs(["INF00NOTHERE"])) == {}
+
+
 # ---------- AC-18.11: the facts' maths ----------
 def test_ac_18_11_facts_maths(client, pf):
     """AC-18.11: top 10 and their share, stocks above 10%, regular vs direct, funds per category, emergency months."""

@@ -1,7 +1,9 @@
 """Mutual fund prices (NAVs) from AMFI's free daily file (US-18, added CR-0016), behind the `NavSource` adapter.
 
 AMFI publishes every scheme's latest NAV once a day at https://portal.amfiindia.com/spages/NAVAll.txt (no key, no
-cost). Lines look like `Scheme Code;ISIN Div Payout/ISIN Growth;ISIN Div Reinvestment;Scheme Name;Net Asset Value;Date`.
+cost). Since December 2026 lines have 8 columns,
+`Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date`; before,
+there were 6 (no Plan and Option). Both are read (CR-0018): the NAV and the date are always the last two columns.
 Distill reads the file only when the portfolio page asks for funds it doesn't already have, keeps just those funds'
 NAVs for 6 hours in the account database's cache (no personal data: ISINs and public prices), and in this server's
 memory for an hour. When the file can't be read, the page shows the statement's values with their date (AC-18.10).
@@ -44,14 +46,15 @@ def parse_nav_file(text: str, wanted: set[str] | None = None) -> dict[str, Price
     out: dict[str, Price] = {}
     for line in text.splitlines():
         parts = line.split(";")
-        if len(parts) < 6:
+        if len(parts) < 6 or not parts[0].strip().isdigit():
             continue
         isins = [p.strip() for p in parts[1:3] if p.strip() and p.strip() not in ("-", "")]
         if wanted is not None and not any(i in wanted for i in isins):
             continue
         try:
-            nav = float(parts[4].strip().replace(",", ""))
-            day = dparser.parse(parts[5].strip(), dayfirst=True).date().isoformat()
+            # CR-0018: the last two columns in the old 6-column and the new 8-column layout alike
+            nav = float(parts[-2].strip().replace(",", ""))
+            day = dparser.parse(parts[-1].strip(), dayfirst=True).date().isoformat()
         except (ValueError, OverflowError):
             continue
         if nav <= 0:
@@ -65,9 +68,10 @@ def parse_nav_file(text: str, wanted: set[str] | None = None) -> dict[str, Price
 class AmfiNavs:
     """The live source: one download, then the founder's funds only, cached."""
 
-    def __init__(self, control: ai_control.AiControl | None = None, url: str = AMFI_URL) -> None:
+    def __init__(self, control: ai_control.AiControl | None = None, url: str = AMFI_URL, transport=None) -> None:
         self.control = control
         self.url = url
+        self.transport = transport  # tests: httpx.MockTransport
 
     async def navs(self, isins: Sequence[str]) -> dict[str, Price]:
         wanted = sorted({i for i in isins if i})
@@ -89,7 +93,7 @@ class AmfiNavs:
         import httpx
 
         try:
-            async with httpx.AsyncClient(timeout=FETCH_SECONDS, follow_redirects=True) as client:
+            async with httpx.AsyncClient(timeout=FETCH_SECONDS, follow_redirects=True, transport=self.transport) as client:
                 r = await client.get(self.url, headers={"User-Agent": "Distill (personal portfolio page)"})
                 r.raise_for_status()
                 text = r.text
@@ -97,6 +101,10 @@ class AmfiNavs:
             log.info("AMFI NAV file not read: %s", type(exc).__name__)
             raise NavsUnavailable(type(exc).__name__) from exc
         got = parse_nav_file(text, set(wanted))
+        if not got and parse_nav_file(text) == {}:
+            # CR-0018: a file with no readable line at all means AMFI changed its layout: say so on the page
+            log.warning("AMFI NAV file had no readable lines (%d characters)", len(text))
+            raise NavsUnavailable("unreadable")
         _memory[key] = (time.monotonic(), got)
         if self.control is not None and got:
             with contextlib.suppress(ai_control.ControlUnavailable):
