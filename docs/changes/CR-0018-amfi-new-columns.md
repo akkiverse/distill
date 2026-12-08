@@ -4,7 +4,7 @@
 - **Requested by:** Founder (8 Dec 2026, after Market Gateway showed "AMFI sent no gold fund NAVs"; the same file feeds My Portfolio)
 - **Date:** 2026-12-08
 - **Release:** v0.12.2 (planned; bug fix, patch version)
-- **Pull request:** see `docs/changes/README.md` once opened
+- **Pull request:** [#38](https://github.com/akkiverse/distill/pull/38)
 - **Issue:** #37, milestone v0.12.2
 
 ## Why
