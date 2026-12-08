@@ -266,3 +266,5 @@ Pushed to `cr/0010-news-sources` after each task.
 | 5 | Records (spec, CR, plan, test report, changelog, README, studio.json), pull request, preview | all | Yes |
 
 - [ ] Tag pending: add tag v0.12.1 on d8957cc and a GitHub Release (close milestone v0.12.1) from a local session.
+
+- [ ] Tag pending: add tag v0.12.2 on 9c4f744 and a GitHub Release (close milestone v0.12.2) from a local session.
