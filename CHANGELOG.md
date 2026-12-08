@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- My Portfolio: mutual funds showed their statement value instead of today's NAV after AMFI added Plan and Option columns to its daily NAV file; both layouts are read now, and a file that can't be read at all is said on the page. See [CR-0018](docs/changes/CR-0018-amfi-new-columns.md).
+
 ## [0.12.1] - 2026-12-07
 
 ### Fixed

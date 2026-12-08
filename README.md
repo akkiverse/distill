@@ -14,8 +14,8 @@ Distill is a purposeful alternative to scrolling social media for news. You pick
 | | |
 |---|---|
 | Stage | Live: v0.12.1, released 7 Dec 2026 ([live app](https://distill-akkiverse.vercel.app)) |
-| Acceptance tests | 537 of 537 passing on `main` (v0.12.1) ([report](docs/quality/TEST-REPORT.md)) |
-| Latest change | [CR-0017](docs/changes/CR-0017-portfolio-in-menu.md): My Portfolio in the menu bar on phones too (B16, released in v0.12.1) |
+| Acceptance tests | 537 of 537 passing on `main` (v0.12.1); 539 of 539 on `cr/0018-amfi-new-columns` ([report](docs/quality/TEST-REPORT.md)) |
+| Latest change | [CR-0018](docs/changes/CR-0018-amfi-new-columns.md): fund NAVs not read since AMFI added columns (bug fix, in review) |
 
 ## Stack
 
